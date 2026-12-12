@@ -12,6 +12,7 @@ import {
 import { loadPublishingSettings, savePublishingSettings, type PublishingSettings } from './publishing'
 import { getDrafts, saveDraft } from './storage'
 import { useTranslation } from './localization'
+import { INPUT_LIMITS } from './limits'
 
 function PageIntro({ eyebrow, title, copy }: { eyebrow: string; title: string; copy: string }) {
   return (
@@ -125,8 +126,8 @@ export function BrandGuidePage() {
     try {
       saveBrandProfile(profile)
       setMessage(t('Writing guide saved in this browser.'))
-    } catch {
-      setMessage(t('Could not save the writing guide in this browser.'))
+    } catch (reason) {
+      setMessage(t(reason instanceof Error ? reason.message : String(reason)))
     }
   }
 
@@ -159,7 +160,7 @@ export function BrandGuidePage() {
               <p className="eyebrow">{t('YOUR VOICE')}</p>
               <h2>{t('How should a draft sound?')}</h2>
               <label className="field-label" htmlFor="brand-voice">{t('Voice and tone')}</label>
-              <textarea id="brand-voice" rows={4} value={profile.voice} onChange={(event) => updateProfile('voice', event.target.value)} />
+              <textarea id="brand-voice" maxLength={INPUT_LIMITS.brandVoice} rows={4} value={profile.voice} onChange={(event) => updateProfile('voice', event.target.value)} />
               <p className="field-hint">{t('Try describing what you do want and what you want to avoid.')}</p>
             </>
           )}
@@ -168,7 +169,7 @@ export function BrandGuidePage() {
               <p className="eyebrow">{t('YOUR READER')}</p>
               <h2>{t('Who is each post for?')}</h2>
               <label className="field-label" htmlFor="brand-audience">{t('Intended audience')}</label>
-              <textarea id="brand-audience" rows={4} value={profile.audience} onChange={(event) => updateProfile('audience', event.target.value)} />
+              <textarea id="brand-audience" maxLength={INPUT_LIMITS.brandAudience} rows={4} value={profile.audience} onChange={(event) => updateProfile('audience', event.target.value)} />
               <p className="field-hint">{t('The wizard will keep audience and goal visible on every generated draft.')}</p>
             </>
           )}
@@ -177,9 +178,9 @@ export function BrandGuidePage() {
               <p className="eyebrow">{t('ARTICLE SHAPE')}</p>
               <h2>{t('Give drafts a useful shape.')}</h2>
               <label className="field-label" htmlFor="brand-structure">{t('Article structure')}</label>
-              <textarea id="brand-structure" rows={3} value={profile.structure} onChange={(event) => updateProfile('structure', event.target.value)} />
+              <textarea id="brand-structure" maxLength={INPUT_LIMITS.brandStructure} rows={3} value={profile.structure} onChange={(event) => updateProfile('structure', event.target.value)} />
               <label className="field-label field-label-spaced" htmlFor="brand-visuals">{t('Visuals and featured image')}</label>
-              <textarea id="brand-visuals" rows={3} value={profile.visuals} onChange={(event) => updateProfile('visuals', event.target.value)} />
+              <textarea id="brand-visuals" maxLength={INPUT_LIMITS.brandVisuals} rows={3} value={profile.visuals} onChange={(event) => updateProfile('visuals', event.target.value)} />
             </>
           )}
           {step === 3 && (
@@ -187,11 +188,11 @@ export function BrandGuidePage() {
               <p className="eyebrow">{t('RESEARCH & METADATA')}</p>
               <h2>{t('Keep claims and packaging honest.')}</h2>
               <label className="field-label" htmlFor="brand-research">{t('Research and accuracy')}</label>
-              <textarea id="brand-research" rows={3} value={profile.research} onChange={(event) => updateProfile('research', event.target.value)} />
+              <textarea id="brand-research" maxLength={INPUT_LIMITS.brandResearch} rows={3} value={profile.research} onChange={(event) => updateProfile('research', event.target.value)} />
               <label className="field-label field-label-spaced" htmlFor="brand-title-seo">{t('Titles and SEO')}</label>
-              <textarea id="brand-title-seo" rows={2} value={profile.titleSeo} onChange={(event) => updateProfile('titleSeo', event.target.value)} />
+              <textarea id="brand-title-seo" maxLength={INPUT_LIMITS.brandTitleSeo} rows={2} value={profile.titleSeo} onChange={(event) => updateProfile('titleSeo', event.target.value)} />
               <label className="field-label field-label-spaced" htmlFor="brand-tags">{t('Tags')}</label>
-              <textarea id="brand-tags" rows={2} value={profile.tags} onChange={(event) => updateProfile('tags', event.target.value)} />
+              <textarea id="brand-tags" maxLength={INPUT_LIMITS.brandTags} rows={2} value={profile.tags} onChange={(event) => updateProfile('tags', event.target.value)} />
             </>
           )}
         </div>
@@ -322,16 +323,16 @@ export function SettingsPage() {
         </div>
         <label className="model-field settings-address">
           <span>{t('Ollama address')}</span>
-          <input autoComplete="url" onChange={(event) => { setBaseUrl(event.target.value); setMessage(''); setError('') }} type="url" value={baseUrl} />
+          <input autoComplete="url" maxLength={INPUT_LIMITS.ollamaUrl} onChange={(event) => { setBaseUrl(event.target.value); setMessage(''); setError('') }} type="url" value={baseUrl} />
         </label>
         <div className="settings-model-grid">
           <label className="model-field">
             <span>{t('Article generation model')}</span>
-            <input list="installed-ollama-models" onChange={(event) => { setGenerationModel(event.target.value); setMessage(''); setError('') }} value={generationModel} />
+            <input list="installed-ollama-models" maxLength={INPUT_LIMITS.modelName} onChange={(event) => { setGenerationModel(event.target.value); setMessage(''); setError('') }} value={generationModel} />
           </label>
           <label className="model-field">
             <span>{t('Translation model')}</span>
-            <input list="installed-ollama-models" onChange={(event) => { setTranslationModel(event.target.value); setMessage(''); setError('') }} value={translationModel} />
+            <input list="installed-ollama-models" maxLength={INPUT_LIMITS.modelName} onChange={(event) => { setTranslationModel(event.target.value); setMessage(''); setError('') }} value={translationModel} />
           </label>
         </div>
         <datalist id="installed-ollama-models">
@@ -355,13 +356,13 @@ export function SettingsPage() {
         </div>
         <label className="model-field settings-address">
           <span>{t('Site domain')}</span>
-          <input autoComplete="url" onChange={(event) => { setSiteDomain(event.target.value); setPublishingMessage(''); setPublishingError('') }} placeholder="https://example.com" type="url" value={siteDomain} />
+          <input autoComplete="url" maxLength={INPUT_LIMITS.siteDomain} onChange={(event) => { setSiteDomain(event.target.value); setPublishingMessage(''); setPublishingError('') }} placeholder="https://example.com" type="url" value={siteDomain} />
         </label>
         <details className="advanced-settings">
           <summary>{t('Advanced URL pattern')}</summary>
           <label className="model-field">
             <span>{t('Path pattern')}</span>
-            <input onChange={(event) => { setUrlPattern(event.target.value); setPublishingMessage(''); setPublishingError('') }} value={urlPattern} />
+            <input maxLength={INPUT_LIMITS.urlPattern} onChange={(event) => { setUrlPattern(event.target.value); setPublishingMessage(''); setPublishingError('') }} value={urlPattern} />
           </label>
           <p className="ollama-help">{t('Use {slug} for the article slug and optionally {category}, for example /posts/{slug} or /{category}/{slug}.')}</p>
         </details>
@@ -512,18 +513,37 @@ export function GeneratePage() {
           </div>
           <div className="category-counts">
             {categories.map((category) => (
-              <label className="category-count" htmlFor={`count-${category.id}`} key={category.id}>
-                <span><strong>{t(category.label)}</strong><small>{t('Original angles, guided by your writing profile')}</small></span>
-                <input
-                  id={`count-${category.id}`}
-                  disabled={generating}
-                  max={50}
-                  min={0}
-                  onChange={(event) => changeCount(category.id, Number(event.target.value))}
-                  type="number"
-                  value={counts[category.id]}
-                />
-              </label>
+              <div className="category-count" key={category.id}>
+                <label className="category-count-label" htmlFor={`count-${category.id}`}>
+                  <span><strong>{t(category.label)}</strong><small>{t('Original angles, guided by your writing profile')}</small></span>
+                </label>
+                <div className="integer-stepper">
+                  <input
+                    id={`count-${category.id}`}
+                    disabled={generating}
+                    max={50}
+                    min={0}
+                    onChange={(event) => changeCount(category.id, Number(event.target.value))}
+                    step={1}
+                    type="number"
+                    value={counts[category.id]}
+                  />
+                  <div className="integer-stepper-buttons">
+                    <button
+                      aria-label={t('Increase {field}', { field: t(category.label) })}
+                      disabled={generating || counts[category.id] >= 50 || total >= 50}
+                      onClick={() => changeCount(category.id, counts[category.id] + 1)}
+                      type="button"
+                    >↑</button>
+                    <button
+                      aria-label={t('Decrease {field}', { field: t(category.label) })}
+                      disabled={generating || counts[category.id] <= 0}
+                      onClick={() => changeCount(category.id, counts[category.id] - 1)}
+                      type="button"
+                    >↓</button>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
           <div className="generation-actions">

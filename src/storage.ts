@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import { demoDrafts, type EditorialDraft } from './data'
+import { assertMaxLength, countArticleBodyCharacters, INPUT_LIMITS } from './limits'
 
 interface StoredDraft extends EditorialDraft {
   updatedAt: string
@@ -55,6 +56,17 @@ export async function getDrafts(): Promise<StoredDraft[]> {
 }
 
 export async function saveDraft(draft: EditorialDraft): Promise<void> {
+  const bodyLength = countArticleBodyCharacters(draft.body)
+  if (bodyLength > INPUT_LIMITS.articleBody) {
+    throw new Error(`Article body cannot exceed ${INPUT_LIMITS.articleBody} characters.`)
+  }
+  assertMaxLength(draft.title, INPUT_LIMITS.articleTitle, 'Article title')
+  assertMaxLength(draft.summary, INPUT_LIMITS.articleSummary, 'Article summary')
+  assertMaxLength(draft.slug, INPUT_LIMITS.articleSlug, 'Article slug')
+  assertMaxLength(draft.tags.join(', '), INPUT_LIMITS.articleTags, 'Article tags')
+  assertMaxLength(draft.seoTitle ?? draft.title, INPUT_LIMITS.seoTitle, 'SEO title')
+  assertMaxLength(draft.metaDescription ?? draft.socialDescription, INPUT_LIMITS.metaDescription, 'Meta description')
+  assertMaxLength(draft.socialDescription, INPUT_LIMITS.socialDescription, 'Social description')
   await database.drafts.put({
     ...draft,
     updatedAt: new Date().toISOString(),

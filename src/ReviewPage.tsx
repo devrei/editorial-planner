@@ -12,6 +12,7 @@ import {
 import { buildPreviewUrl, loadPublishingSettings } from './publishing'
 import { getDrafts, saveDraft } from './storage'
 import { useTranslation } from './localization'
+import { countArticleBodyCharacters, INPUT_LIMITS } from './limits'
 
 function getSafeArticleContent(bodyHtml: string): { html: string; text: string } {
   const parsed = new DOMParser().parseFromString(bodyHtml, 'text/html')
@@ -69,16 +70,59 @@ function escapeHtml(value: string): string {
 function DraftEditor({
   draft,
   onChange,
+  onLimitExceeded,
+  onLengthChange,
 }: {
   draft: EditorialDraft
   onChange: (body: string) => void
+  onLimitExceeded: () => void
+  onLengthChange: (length: number) => void
 }) {
   const { t } = useTranslation()
   const editor = useEditor({
     extensions: [StarterKit],
     content: draft.body,
+    editorProps: {
+      attributes: {
+        role: 'textbox',
+        'aria-label': t('Article body'),
+        'aria-multiline': 'true',
+      },
+      handleTextInput(view, from, to, text) {
+        const replacedLength = view.state.doc.textBetween(from, to).length
+        if (view.state.doc.textContent.length - replacedLength + text.length <= INPUT_LIMITS.articleBody) {
+          return false
+        }
+        onLimitExceeded()
+        return true
+      },
+      handlePaste(view, _event, slice) {
+        const { from, to } = view.state.selection
+        const replacedLength = view.state.doc.textBetween(from, to).length
+        const pastedLength = slice.content.textBetween(0, slice.content.size).length
+        if (view.state.doc.textContent.length - replacedLength + pastedLength <= INPUT_LIMITS.articleBody) {
+          return false
+        }
+        onLimitExceeded()
+        return true
+      },
+      handleDrop(view, event, slice, moved) {
+        if (moved) return false
+        const droppedLength = slice.content.textBetween(0, slice.content.size).length
+        if (view.state.doc.textContent.length + droppedLength <= INPUT_LIMITS.articleBody) {
+          return false
+        }
+        event.preventDefault()
+        onLimitExceeded()
+        return true
+      },
+    },
+    onCreate: ({ editor: currentEditor }) => {
+      onLengthChange(currentEditor.state.doc.textContent.length)
+    },
     onUpdate: ({ editor: currentEditor }) => {
       onChange(currentEditor.getHTML())
+      onLengthChange(currentEditor.state.doc.textContent.length)
     },
   })
 
@@ -137,6 +181,8 @@ export default function ReviewPage() {
   const [showArticlePreview, setShowArticlePreview] = useState(false)
   const [copyBusy, setCopyBusy] = useState(false)
   const [copyMessage, setCopyMessage] = useState('')
+  const [bodyCharacterCount, setBodyCharacterCount] = useState(0)
+  const [bodyLimitMessage, setBodyLimitMessage] = useState(false)
   const [message, setMessage] = useState(t('Loading your local drafts…'))
   const [draftLoadError, setDraftLoadError] = useState('')
   const [error, setError] = useState('')
@@ -257,6 +303,10 @@ export default function ReviewPage() {
       setError(t('Add a meta description or social share description before saving.'))
       return
     }
+    if (countArticleBodyCharacters(updated.body) > INPUT_LIMITS.articleBody) {
+      setError(t('Article body exceeds the {count}-character limit.', { count: INPUT_LIMITS.articleBody }))
+      return
+    }
     const normalized = {
       ...updated,
       title,
@@ -265,6 +315,18 @@ export default function ReviewPage() {
       seoTitle: updated.seoTitle?.trim() || title,
       metaDescription,
       tags: updated.tags.map((tag) => tag.trim()).filter(Boolean),
+    }
+    if (
+      normalized.title.length > INPUT_LIMITS.articleTitle
+      || normalized.summary.length > INPUT_LIMITS.articleSummary
+      || normalized.slug.length > INPUT_LIMITS.articleSlug
+      || normalized.tags.join(', ').length > INPUT_LIMITS.articleTags
+      || normalized.seoTitle.length > INPUT_LIMITS.seoTitle
+      || normalized.metaDescription.length > INPUT_LIMITS.metaDescription
+      || normalized.socialDescription.length > INPUT_LIMITS.socialDescription
+    ) {
+      setError(t('One or more article fields exceed their character limit.'))
+      return
     }
     try {
       await saveDraft(normalized)
@@ -355,33 +417,33 @@ export default function ReviewPage() {
             <section className="draft-metadata-editor" aria-label={t('Editable article details')}>
               <label className="metadata-field">
                 <span>{t('Article title')}</span>
-                <input onChange={(event) => changeWorkingDraft({ title: event.target.value })} value={selectedDraft.title} />
+                <input maxLength={INPUT_LIMITS.articleTitle} onChange={(event) => changeWorkingDraft({ title: event.target.value })} value={selectedDraft.title} />
               </label>
               <label className="metadata-field">
                 <span>{t('Summary')}</span>
-                <textarea onChange={(event) => changeWorkingDraft({ summary: event.target.value })} rows={2} value={selectedDraft.summary} />
+                <textarea maxLength={INPUT_LIMITS.articleSummary} onChange={(event) => changeWorkingDraft({ summary: event.target.value })} rows={2} value={selectedDraft.summary} />
               </label>
               <div className="metadata-row">
                 <label className="metadata-field">
                   <span>{t('URL slug')}</span>
-                  <input onChange={(event) => changeWorkingDraft({ slug: event.target.value })} value={selectedDraft.slug} />
+                  <input maxLength={INPUT_LIMITS.articleSlug} onChange={(event) => changeWorkingDraft({ slug: event.target.value })} value={selectedDraft.slug} />
                 </label>
                 <label className="metadata-field">
                   <span>{t('Suggested tags')} <small>{t('(comma separated)')}</small></span>
-                  <input onChange={(event) => changeWorkingDraft({ tags: event.target.value.split(',') })} value={selectedDraft.tags.join(', ')} />
+                  <input maxLength={INPUT_LIMITS.articleTags} onChange={(event) => changeWorkingDraft({ tags: event.target.value.split(',') })} value={selectedDraft.tags.join(', ')} />
                 </label>
               </div>
               <label className="metadata-field">
                 <span>{t('SEO page title')}</span>
-                <input onChange={(event) => changeWorkingDraft({ seoTitle: event.target.value })} placeholder={selectedDraft.title} value={selectedDraft.seoTitle ?? ''} />
+                <input maxLength={INPUT_LIMITS.seoTitle} onChange={(event) => changeWorkingDraft({ seoTitle: event.target.value })} placeholder={selectedDraft.title} value={selectedDraft.seoTitle ?? ''} />
               </label>
               <label className="metadata-field">
                 <span>{t('Meta description')}</span>
-                <textarea onChange={(event) => changeWorkingDraft({ metaDescription: event.target.value })} placeholder={selectedDraft.socialDescription} rows={2} value={selectedDraft.metaDescription ?? ''} />
+                <textarea maxLength={INPUT_LIMITS.metaDescription} onChange={(event) => changeWorkingDraft({ metaDescription: event.target.value })} placeholder={selectedDraft.socialDescription} rows={2} value={selectedDraft.metaDescription ?? ''} />
               </label>
               <label className="metadata-field">
                 <span>{t('Social share description')}</span>
-                <textarea onChange={(event) => changeWorkingDraft({ socialDescription: event.target.value })} rows={2} value={selectedDraft.socialDescription} />
+                <textarea maxLength={INPUT_LIMITS.socialDescription} onChange={(event) => changeWorkingDraft({ socialDescription: event.target.value })} rows={2} value={selectedDraft.socialDescription} />
               </label>
             </section>
             <div className="draft-context">
@@ -437,7 +499,7 @@ export default function ReviewPage() {
               <div className="translation-controls">
                 <label className="translation-language">
                   <span>{t('Translate to')}</span>
-                  <input onChange={(event) => setTargetLanguage(event.target.value)} value={targetLanguage} />
+                  <input maxLength={INPUT_LIMITS.translationLanguage} onChange={(event) => setTargetLanguage(event.target.value)} value={targetLanguage} />
                 </label>
                 <button className="button button-quiet" disabled={translationBusy} onClick={() => void translateSelectedDraft()} type="button">
                   {translationBusy ? t('Translating…') : t('Translate with {model}', { model: ollamaSettings.settings.translationModel })}
@@ -475,7 +537,18 @@ export default function ReviewPage() {
               key={selectedDraft.id}
               draft={selectedDraft}
               onChange={(body) => changeWorkingDraft({ body })}
+              onLimitExceeded={() => setBodyLimitMessage(true)}
+              onLengthChange={(length) => {
+                setBodyCharacterCount(length)
+                if (length <= INPUT_LIMITS.articleBody) setBodyLimitMessage(false)
+              }}
             />
+            <p className="article-character-count" aria-live="polite">
+              {t('Article body: {count} / {max} characters', { count: bodyCharacterCount, max: INPUT_LIMITS.articleBody })}
+            </p>
+            {bodyCharacterCount > INPUT_LIMITS.articleBody
+              ? <p className="error-banner" role="alert">{t('Article body exceeds the {count}-character limit.', { count: INPUT_LIMITS.articleBody })}</p>
+              : bodyLimitMessage && <p className="error-banner" role="alert">{t('Article body is limited to {count} characters; extra input was not added.', { count: INPUT_LIMITS.articleBody })}</p>}
             <div className="review-actions">
               <span className="status-message" role="status">{hasUnsavedChanges ? t('Unsaved changes') : t(message)}</span>
               <div className="button-row">

@@ -1,5 +1,6 @@
 import { categoryLabel, type CategoryId, type EditorialDraft } from './data'
 import type { BrandProfile } from './brand'
+import { assertMaxLength, countArticleBodyCharacters, INPUT_LIMITS } from './limits'
 
 export const DEFAULT_OLLAMA_URL = 'http://localhost:11434'
 export const DEFAULT_OLLAMA_MODEL = 'gpt-oss:20b'
@@ -163,6 +164,7 @@ const translationSchema = {
 }
 
 export function normalizeOllamaUrl(value: string): string {
+  assertMaxLength(value, INPUT_LIMITS.ollamaUrl, 'Ollama URL')
   let url: URL
   try {
     url = new URL(value.trim())
@@ -233,6 +235,8 @@ export function loadOllamaSettings(): { settings: OllamaSettings; error: string 
     if (!normalizedGenerationModel || !normalizedTranslationModel) {
       throw new Error('Both a generation model and a translation model are required.')
     }
+    assertMaxLength(normalizedGenerationModel, INPUT_LIMITS.modelName, 'Generation model')
+    assertMaxLength(normalizedTranslationModel, INPUT_LIMITS.modelName, 'Translation model')
     return {
       settings: {
         baseUrl: normalizeOllamaUrl(typeof stored.baseUrl === 'string' ? stored.baseUrl : DEFAULT_OLLAMA_URL),
@@ -259,6 +263,8 @@ export function saveOllamaSettings(settings: OllamaSettings): OllamaSettings {
   if (!normalized.generationModel || !normalized.translationModel) {
     throw new Error('Enter both a generation model and a translation model.')
   }
+  assertMaxLength(normalized.generationModel, INPUT_LIMITS.modelName, 'Generation model')
+  assertMaxLength(normalized.translationModel, INPUT_LIMITS.modelName, 'Translation model')
   localStorage.setItem(OLLAMA_SETTINGS_KEY, JSON.stringify(normalized))
   return normalized
 }
@@ -270,6 +276,7 @@ function isGeneratedDraft(value: unknown): value is GeneratedDraft {
   if (!requiredText.every((key) => typeof draft[key] === 'string' && draft[key].trim().length > 0)) return false
   if ((draft.title?.length ?? 76) > 75) return false
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(draft.slug ?? '') || (draft.slug?.length ?? 0) > 80) return false
+  if ((draft.summary?.length ?? Infinity) > INPUT_LIMITS.articleSummary) return false
   if ((draft.socialDescription?.length ?? 201) > 200) return false
   if (!Array.isArray(draft.sections) || draft.sections.length < 2 || draft.sections.length > 4) return false
   if (!draft.sections.every((section) => (
@@ -278,7 +285,12 @@ function isGeneratedDraft(value: unknown): value is GeneratedDraft {
     && section.paragraphs.length > 0
     && section.paragraphs.every((paragraph) => typeof paragraph === 'string')
   ))) return false
-  if (!Array.isArray(draft.tags) || draft.tags.length > 8 || !draft.tags.every((tag) => typeof tag === 'string')) return false
+  if (
+    !Array.isArray(draft.tags)
+    || draft.tags.length > 8
+    || !draft.tags.every((tag) => typeof tag === 'string')
+    || draft.tags.join(', ').length > INPUT_LIMITS.articleTags
+  ) return false
   if (!Array.isArray(draft.researchNotes) || draft.researchNotes.length > 5 || !draft.researchNotes.every((note) => typeof note === 'string')) return false
   if (!Array.isArray(draft.claimsToVerify) || draft.claimsToVerify.length > 8 || !draft.claimsToVerify.every((claim) => typeof claim === 'string')) return false
   if (!draft.score) return false
@@ -349,7 +361,7 @@ export async function generateArticleDraft(input: DraftGenerationInput): Promise
   const prompt = [
     `Write one original first-pass article draft in the category "${categoryLabel(input.category)}".`,
     `Follow this writing guide exactly where possible: ${JSON.stringify(input.brand)}`,
-    'Write a useful, self-contained, conversational first draft of about 350–500 words, with a clear opening, 2–4 short email-friendly sections, and a thoughtful ending. Keep the title under 50 characters where possible; use up to 75 only when the extra length is clearly justified. Include a lowercase, hyphenated SEO slug and a concise social-share description.',
+    `Write a useful, self-contained, conversational first draft of about 200–250 words, with a clear opening, 2–4 short email-friendly sections, and a thoughtful ending. The complete article body must be no more than ${INPUT_LIMITS.articleBody} characters, including spaces. Keep the title under 50 characters where possible; use up to 75 only when the extra length is clearly justified. Include a lowercase, hyphenated SEO slug and a concise social-share description.`,
     'Make the angle specific and practical. Use a story, observation, or analogy only when it fits naturally.',
     'Do not claim personal experiences that the writer did not provide.',
     'Do not invent studies, named sources, quotations, or URLs. Avoid precise numbers, universal rules, and specific factual claims unless they are supplied in verified research. Put source types or questions that need checking in researchNotes; list each concrete factual claim that still needs checking in claimsToVerify.',
@@ -398,6 +410,11 @@ export async function generateArticleDraft(input: DraftGenerationInput): Promise
   }
   if (!isGeneratedDraft(parsed)) throw new Error('Ollama returned an incomplete draft. Try again or choose another model.')
 
+  const body = toHtml(parsed)
+  if (countArticleBodyCharacters(body) > INPUT_LIMITS.articleBody) {
+    throw new Error('Generated article body exceeds the 2,000-character limit. Try generating it again.')
+  }
+
   return {
     id: crypto.randomUUID(),
     title: parsed.title.trim(),
@@ -409,7 +426,7 @@ export async function generateArticleDraft(input: DraftGenerationInput): Promise
     metaDescription: parsed.socialDescription.trim(),
     audience: parsed.audience.trim(),
     goal: parsed.goal.trim(),
-    body: toHtml(parsed),
+    body,
     featuredImage: parsed.featuredImage.trim(),
     tags: parsed.tags.map((tag) => tag.trim()).filter(Boolean).slice(0, 8),
     status: 'needs-review',
@@ -425,6 +442,7 @@ export async function translateArticleForPreview(input: DraftTranslationInput): 
   const baseUrl = normalizeOllamaUrl(input.baseUrl)
   const targetLanguage = input.targetLanguage.trim()
   if (!targetLanguage) throw new Error('Enter a target language before translating.')
+  assertMaxLength(targetLanguage, INPUT_LIMITS.translationLanguage, 'Target language')
 
   const sourceBlocks = articleBlocksFromHtml(input.draft.body)
   if (sourceBlocks.length === 0) throw new Error('This draft has no article text to translate.')

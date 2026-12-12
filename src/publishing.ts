@@ -1,4 +1,5 @@
 import type { EditorialDraft } from './data'
+import { assertMaxLength, INPUT_LIMITS } from './limits'
 
 export interface PublishingSettings {
   domain: string
@@ -13,6 +14,7 @@ export const DEFAULT_PUBLISHING_SETTINGS: PublishingSettings = {
 const PUBLISHING_SETTINGS_KEY = 'editorial-planner.publishing.v1'
 
 export function normalizeSiteDomain(value: string): string {
+  assertMaxLength(value, INPUT_LIMITS.siteDomain, 'Site URL')
   let url: URL
   try {
     url = new URL(value.trim())
@@ -30,6 +32,7 @@ export function normalizeSiteDomain(value: string): string {
 
 export function normalizeUrlPattern(value: string): string {
   const pattern = value.trim()
+  assertMaxLength(pattern, INPUT_LIMITS.urlPattern, 'URL pattern')
   if (!pattern.startsWith('/') || pattern.startsWith('//')) {
     throw new Error('The URL pattern must start with a single slash.')
   }

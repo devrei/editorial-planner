@@ -1,3 +1,5 @@
+import { assertMaxLength, INPUT_LIMITS } from './limits'
+
 export interface BrandProfile {
   voice: string
   audience: string
@@ -18,6 +20,23 @@ export const defaultProfile: BrandProfile = {
   titleSeo: 'Prefer clear titles under 50 characters; go up to 75 only when justified. Use a readable SEO slug and share description.',
   visuals: 'Suggest one visually appealing, useful featured image that makes the topic clear at thumbnail size.',
   tags: 'Suggest a small relevant set, never more than 8 tags.',
+}
+
+const profileLimits: Record<keyof BrandProfile, number> = {
+  voice: INPUT_LIMITS.brandVoice,
+  audience: INPUT_LIMITS.brandAudience,
+  structure: INPUT_LIMITS.brandStructure,
+  research: INPUT_LIMITS.brandResearch,
+  titleSeo: INPUT_LIMITS.brandTitleSeo,
+  visuals: INPUT_LIMITS.brandVisuals,
+  tags: INPUT_LIMITS.brandTags,
+}
+
+function validateProfile(profile: BrandProfile): BrandProfile {
+  for (const key of Object.keys(profileLimits) as (keyof BrandProfile)[]) {
+    assertMaxLength(profile[key], profileLimits[key], key)
+  }
+  return profile
 }
 
 export function loadBrandProfile(): BrandProfile {
@@ -42,5 +61,5 @@ export function loadBrandProfile(): BrandProfile {
 }
 
 export function saveBrandProfile(profile: BrandProfile): void {
-  localStorage.setItem(BRAND_STORAGE_KEY, JSON.stringify(profile))
+  localStorage.setItem(BRAND_STORAGE_KEY, JSON.stringify(validateProfile(profile)))
 }

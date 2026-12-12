@@ -955,6 +955,10 @@ input:focus {
   align-items: center;
   gap: 15px;
   border-bottom: 1px solid var(--line);
+}
+
+.category-count-label {
+  flex: 1;
   cursor: pointer;
 }
 
@@ -974,12 +978,60 @@ input:focus {
   font-size: 9px;
 }
 
-.category-count input {
+.integer-stepper {
+  display: grid;
+  grid-template-columns: 66px 24px;
+  gap: 4px;
+}
+
+.integer-stepper input {
   width: 66px;
   min-height: 36px;
   padding: 0 8px;
   text-align: center;
   font-size: 12px;
+  appearance: textfield;
+}
+
+.integer-stepper input::-webkit-inner-spin-button,
+.integer-stepper input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.integer-stepper-buttons {
+  display: grid;
+  grid-template-rows: repeat(2, 1fr);
+  gap: 2px;
+}
+
+.integer-stepper-buttons button {
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.integer-stepper-buttons button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.integer-stepper-buttons button:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 1px;
+}
+
+.article-character-count {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: right;
 }
 
 .generation-actions {
