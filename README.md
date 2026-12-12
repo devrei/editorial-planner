@@ -78,6 +78,11 @@ local preview only: it does not open, verify, or publish the resulting URL.
   tags, then assign Tuesday/Thursday dates. Dates are saved with each draft.
   The one-minute demo advances scheduled posts locally; it never sends posts
   to a newsletter.
+- **FAQ** — explains local storage, Ollama requests, editorial score limitations,
+  translation previews, and the simulated schedule.
+- **Technology** — documents the React, TypeScript, Vite, React Router, Tiptap,
+  Dexie, and CSS stack, plus the default Ollama models. Both screens are linked
+  from the footer.
 
 The project includes five bundled demo drafts, not an imported article corpus.
 One is an Ollama-generated sample with unverified claims explicitly flagged for
@@ -88,7 +93,8 @@ estimates.
 
 - `src/App.tsx` owns the shared shell and route wiring.
 - `src/pages/` contains one module per screen, a shared `PageIntro`, and a barrel
-  export for route components. `src/pages/ReviewPage.tsx` owns draft editing and preview.
+  export for route components. `src/pages/ReviewPage.tsx` owns draft editing and preview;
+  `FAQPage.tsx` and `TechnologyPage.tsx` document app behavior and its stack.
 - `src/brand.ts`, `src/ollama.ts`, `src/publishing.ts`, and `src/storage.ts`
   isolate browser settings, model workflows, URL previews, and draft persistence.
 - `src/localization.tsx` owns language preferences and the UI translation

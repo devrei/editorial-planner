@@ -3,10 +3,12 @@ import { createHashRouter, NavLink, Outlet, RouterProvider } from 'react-router-
 import {
   BrandGuidePage,
   GeneratePage,
+  FAQPage,
   LandingPage,
   NotFoundPage,
   SchedulePage,
   SettingsPage,
+  TechnologyPage,
 } from './pages'
 import { LocalizationProvider, locales, useTranslation } from './localization'
 import './App.css'
@@ -110,6 +112,10 @@ function AppFrame({ theme, themeError, onToggleTheme }: { theme: Theme; themeErr
         <span>{t('Made for thoughtful publishing, not a content treadmill.')}</span>
         <span>{t('Local-first · Human-reviewed · MIT licensed')}</span>
         <span className="translation-disclaimer">{t('Translations are AI-generated and provided for convenience. Please verify important information.')}</span>
+        <nav className="footer-links" aria-label={t('Footer navigation')}>
+          <NavLink className="footer-link" to="/faq">{t('FAQ')}</NavLink>
+          <NavLink className="footer-link" to="/technology">{t('Technology')}</NavLink>
+        </nav>
       </footer>
     </div>
   )
@@ -155,6 +161,8 @@ const router = createHashRouter([
       { path: 'review', element: <Suspense fallback={<EditorLoadingFallback />}><ReviewPage /></Suspense> },
       { path: 'schedule', element: <SchedulePage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'technology', element: <TechnologyPage /> },
+      { path: 'faq', element: <FAQPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -172,6 +172,19 @@ main {
   font-size: 11px;
 }
 
+.footer-links {
+  display: flex;
+  flex-shrink: 0;
+  gap: 16px;
+}
+
+.footer-link {
+  color: var(--forest);
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .translation-disclaimer {
   max-width: 430px;
   text-align: end;
@@ -486,6 +499,142 @@ p {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
+}
+
+.technology-section {
+  padding-top: 20px;
+}
+
+.technology-grid .workflow-card:nth-child(4) {
+  border-left: 0;
+}
+
+.technology-grid .workflow-card:nth-child(n + 4) {
+  border-top: 1px solid var(--line);
+}
+
+.technology-label {
+  color: var(--clay);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.technology-grid .workflow-card h3 {
+  margin-top: 9px;
+}
+
+.technology-engine {
+  margin: 30px 0 58px;
+  padding: 30px;
+}
+
+.technology-engine h2 {
+  margin: 11px 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(29px, 3vw, 38px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.technology-engine > p:not(.eyebrow):not(.field-hint) {
+  max-width: 700px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.technology-models {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0 12px;
+}
+
+.technology-models > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.technology-models span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.technology-models code {
+  color: var(--ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.technology-engine .button {
+  margin-top: 18px;
+}
+
+.faq-list {
+  border-top: 1px solid var(--line);
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 4px;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  flex: 0 0 auto;
+  color: var(--clay);
+  content: '+';
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.faq-item[open] summary::after {
+  content: '−';
+}
+
+.faq-item p {
+  max-width: 760px;
+  margin: -3px 36px 21px 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.faq-settings-link {
+  margin: 24px 0 55px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.faq-settings-link a {
+  color: var(--forest);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 
 .principles-section {
@@ -2126,6 +2275,22 @@ input:focus {
   .workflow-card + .workflow-card {
     border-top: 1px solid var(--line);
     border-left: 0;
+  }
+
+  .technology-grid .workflow-card:nth-child(n + 4) {
+    border-top: 0;
+  }
+
+  .technology-grid .workflow-card + .workflow-card {
+    border-top: 1px solid var(--line);
+  }
+
+  .technology-engine {
+    padding: 22px;
+  }
+
+  .technology-models {
+    grid-template-columns: 1fr;
   }
 
   .principles-section {
