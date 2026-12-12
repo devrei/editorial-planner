@@ -11,6 +11,7 @@ import {
 } from './ollama'
 import { buildPreviewUrl, loadPublishingSettings } from './publishing'
 import { getDrafts, saveDraft } from './storage'
+import { useTranslation } from './localization'
 
 function getSafeArticleContent(bodyHtml: string): { html: string; text: string } {
   const parsed = new DOMParser().parseFromString(bodyHtml, 'text/html')
@@ -72,6 +73,7 @@ function DraftEditor({
   draft: EditorialDraft
   onChange: (body: string) => void
 }) {
+  const { t } = useTranslation()
   const editor = useEditor({
     extensions: [StarterKit],
     content: draft.body,
@@ -80,15 +82,15 @@ function DraftEditor({
     },
   })
 
-  if (!editor) return <div className="editor-loading">Opening article editor…</div>
+  if (!editor) return <div className="editor-loading">{t('Opening article editor…')}</div>
 
   return (
     <div className="draft-editor">
-      <div className="editor-toolbar" aria-label="Text formatting">
-        <button aria-pressed={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} type="button"><strong>B</strong></button>
-        <button aria-pressed={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} type="button"><em>I</em></button>
-        <button aria-pressed={editor.isActive('heading', { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} type="button">H2</button>
-        <button aria-pressed={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()} type="button">• List</button>
+      <div className="editor-toolbar" aria-label={t('Text formatting')}>
+        <button aria-label={t('Bold')} aria-pressed={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} type="button"><strong>B</strong></button>
+        <button aria-label={t('Italic')} aria-pressed={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} type="button"><em>I</em></button>
+        <button aria-label={t('Heading 2')} aria-pressed={editor.isActive('heading', { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} type="button">H2</button>
+        <button aria-label={t('Bullet list')} aria-pressed={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()} type="button">• {t('List')}</button>
       </div>
       <EditorContent className="rich-editor" editor={editor} />
     </div>
@@ -96,6 +98,7 @@ function DraftEditor({
 }
 
 function ArticlePreviewContent({ draft }: { draft: EditorialDraft }) {
+  const { t } = useTranslation()
   const editor = useEditor({
     extensions: [StarterKit],
     content: draft.body,
@@ -103,12 +106,12 @@ function ArticlePreviewContent({ draft }: { draft: EditorialDraft }) {
     editorProps: {
       attributes: {
         role: 'document',
-        'aria-label': 'Rendered article body',
+        'aria-label': t('Rendered article body'),
       },
     },
   })
 
-  if (!editor) return <div className="editor-loading">Preparing article preview…</div>
+  if (!editor) return <div className="editor-loading">{t('Preparing article preview…')}</div>
 
   return <EditorContent className="article-preview-body" editor={editor} />
 }
@@ -123,6 +126,7 @@ function Score({ label, score }: { label: string; score: number }) {
 }
 
 export default function ReviewPage() {
+  const { t } = useTranslation()
   const [drafts, setDrafts] = useState<EditorialDraft[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [workingDraft, setWorkingDraft] = useState<EditorialDraft | null>(null)
@@ -133,7 +137,8 @@ export default function ReviewPage() {
   const [showArticlePreview, setShowArticlePreview] = useState(false)
   const [copyBusy, setCopyBusy] = useState(false)
   const [copyMessage, setCopyMessage] = useState('')
-  const [message, setMessage] = useState('Loading your local drafts…')
+  const [message, setMessage] = useState(t('Loading your local drafts…'))
+  const [draftLoadError, setDraftLoadError] = useState('')
   const [error, setError] = useState('')
   const [ollamaSettings] = useState(loadOllamaSettings)
   const [publishingSettings] = useState(loadPublishingSettings)
@@ -174,7 +179,7 @@ export default function ReviewPage() {
     }).catch((reason: unknown) => {
       if (active) {
         const detail = reason instanceof Error ? reason.message : String(reason)
-        setError(`Could not open the local draft library. Check that this browser allows site storage. ${detail}`)
+        setDraftLoadError(detail)
       }
     })
     return () => {
@@ -191,7 +196,7 @@ export default function ReviewPage() {
 
   function selectDraft(draft: EditorialDraft) {
     if (draft.id === selectedDraft?.id) return
-    if (hasUnsavedChanges && !window.confirm('Discard your unsaved changes and open another draft?')) return
+    if (hasUnsavedChanges && !window.confirm(t('Discard your unsaved changes and open another draft?'))) return
     translationAbortRef.current?.abort()
     translationAbortRef.current = null
     setTranslationBusy(false)
@@ -241,15 +246,15 @@ export default function ReviewPage() {
     const socialDescription = updated.socialDescription.trim()
     const metaDescription = updated.metaDescription?.trim() || socialDescription
     if (!title) {
-      setError('Add an article title before saving.')
+      setError(t('Add an article title before saving.'))
       return
     }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      setError('Use a lowercase URL slug with words separated by hyphens.')
+      setError(t('Use a lowercase URL slug with words separated by hyphens.'))
       return
     }
     if (!metaDescription) {
-      setError('Add a meta description or social share description before saving.')
+      setError(t('Add a meta description or social share description before saving.'))
       return
     }
     const normalized = {
@@ -265,10 +270,10 @@ export default function ReviewPage() {
       await saveDraft(normalized)
       setDrafts((current) => current.map((draft) => draft.id === normalized.id ? normalized : draft))
       setWorkingDraft(normalized)
-      setMessage('Saved in this browser.')
+      setMessage(t('Saved in this browser.'))
       setError('')
     } catch {
-      setError('The draft could not be saved to browser storage.')
+      setError(t('The draft could not be saved to browser storage.'))
     }
   }
 
@@ -278,7 +283,7 @@ export default function ReviewPage() {
     setCopyMessage('')
     try {
       const clipboard = navigator.clipboard
-      if (!clipboard) throw new Error('Clipboard access is unavailable in this browser context.')
+      if (!clipboard) throw new Error(t('Clipboard access is unavailable in this browser context.'))
       const body = getSafeArticleContent(selectedDraft.body)
       const plainText = [selectedDraft.title, selectedDraft.summary, body.text.trim()]
         .filter(Boolean)
@@ -289,14 +294,14 @@ export default function ReviewPage() {
           'text/html': new Blob([html], { type: 'text/html' }),
           'text/plain': new Blob([plainText], { type: 'text/plain' }),
         })])
-        setCopyMessage('Formatted article copied to the clipboard.')
+        setCopyMessage(t('Formatted article copied to the clipboard.'))
       } else {
         await clipboard.writeText(plainText)
-        setCopyMessage('Plain-text article copied to the clipboard.')
+        setCopyMessage(t('Plain-text article copied to the clipboard.'))
       }
     } catch (reason) {
       const detail = reason instanceof Error ? reason.message : String(reason)
-      setCopyMessage(`Could not copy the article. ${detail}`)
+      setCopyMessage(t('Could not copy the article. {detail}', { detail: t(detail) }))
     } finally {
       setCopyBusy(false)
     }
@@ -315,14 +320,15 @@ export default function ReviewPage() {
   return (
     <div className="demo-page">
       <div className="page-intro">
-        <p className="eyebrow">DEMO SCREEN · 03</p>
-        <h1>Read it. Question it. Make it yours.</h1>
-        <p className="intro-copy">Inspect and edit a draft, check its search preview, then save it locally before deciding what happens next.</p>
+        <p className="eyebrow">{t('DEMO SCREEN · 03')}</p>
+        <h1>{t('Read it. Question it. Make it yours.')}</h1>
+        <p className="intro-copy">{t('Inspect and edit a draft, check its search preview, then save it locally before deciding what happens next.')}</p>
       </div>
-      {error && <p className="error-banner" role="alert">{error}</p>}
+      {error && <p className="error-banner" role="alert">{t(error)}</p>}
+      {draftLoadError && <p className="error-banner" role="alert">{t('Could not open the local draft library. Check that this browser allows site storage. {detail}', { detail: draftLoadError })}</p>}
       <div className="review-layout">
         <aside className="draft-sidebar">
-          <div className="sidebar-heading"><h2>Draft batch</h2><span>{drafts.length} drafts</span></div>
+          <div className="sidebar-heading"><h2>{t('Draft batch')}</h2><span>{t('{count} drafts', { count: drafts.length })}</span></div>
           {drafts.map((draft) => (
             <button
               className={`draft-picker${selectedDraft?.id === draft.id ? ' selected' : ''}`}
@@ -330,9 +336,9 @@ export default function ReviewPage() {
               onClick={() => selectDraft(draft)}
               type="button"
             >
-              <span className="draft-category">{categoryLabel(draft.category)}</span>
+              <span className="draft-category">{t(categoryLabel(draft.category))}</span>
               <strong>{draft.title}</strong>
-              <span className={`status-pill status-${draft.status}`}>{draft.status.replace('-', ' ')}</span>
+              <span className={`status-pill status-${draft.status}`}>{t(draft.status.replace('-', ' '))}</span>
             </button>
           ))}
         </aside>
@@ -341,54 +347,54 @@ export default function ReviewPage() {
           <article className="review-card">
             <div className="review-heading">
               <div>
-                <p className="eyebrow">{categoryLabel(selectedDraft.category)}</p>
+                <p className="eyebrow">{t(categoryLabel(selectedDraft.category))}</p>
                 <h2>{selectedDraft.title}</h2>
               </div>
-              <span className={`status-pill status-${selectedDraft.status}`}>{selectedDraft.status.replace('-', ' ')}</span>
+              <span className={`status-pill status-${selectedDraft.status}`}>{t(selectedDraft.status.replace('-', ' '))}</span>
             </div>
-            <section className="draft-metadata-editor" aria-label="Editable article details">
+            <section className="draft-metadata-editor" aria-label={t('Editable article details')}>
               <label className="metadata-field">
-                <span>Article title</span>
+                <span>{t('Article title')}</span>
                 <input onChange={(event) => changeWorkingDraft({ title: event.target.value })} value={selectedDraft.title} />
               </label>
               <label className="metadata-field">
-                <span>Summary</span>
+                <span>{t('Summary')}</span>
                 <textarea onChange={(event) => changeWorkingDraft({ summary: event.target.value })} rows={2} value={selectedDraft.summary} />
               </label>
               <div className="metadata-row">
                 <label className="metadata-field">
-                  <span>URL slug</span>
+                  <span>{t('URL slug')}</span>
                   <input onChange={(event) => changeWorkingDraft({ slug: event.target.value })} value={selectedDraft.slug} />
                 </label>
                 <label className="metadata-field">
-                  <span>Suggested tags <small>(comma separated)</small></span>
+                  <span>{t('Suggested tags')} <small>{t('(comma separated)')}</small></span>
                   <input onChange={(event) => changeWorkingDraft({ tags: event.target.value.split(',') })} value={selectedDraft.tags.join(', ')} />
                 </label>
               </div>
               <label className="metadata-field">
-                <span>SEO page title</span>
+                <span>{t('SEO page title')}</span>
                 <input onChange={(event) => changeWorkingDraft({ seoTitle: event.target.value })} placeholder={selectedDraft.title} value={selectedDraft.seoTitle ?? ''} />
               </label>
               <label className="metadata-field">
-                <span>Meta description</span>
+                <span>{t('Meta description')}</span>
                 <textarea onChange={(event) => changeWorkingDraft({ metaDescription: event.target.value })} placeholder={selectedDraft.socialDescription} rows={2} value={selectedDraft.metaDescription ?? ''} />
               </label>
               <label className="metadata-field">
-                <span>Social share description</span>
+                <span>{t('Social share description')}</span>
                 <textarea onChange={(event) => changeWorkingDraft({ socialDescription: event.target.value })} rows={2} value={selectedDraft.socialDescription} />
               </label>
             </section>
             <div className="draft-context">
-              <div><span>Audience</span><p>{selectedDraft.audience}</p></div>
-              <div><span>Goal</span><p>{selectedDraft.goal}</p></div>
+              <div><span>{t('Audience')}</span><p>{selectedDraft.audience}</p></div>
+              <div><span>{t('Goal')}</span><p>{selectedDraft.goal}</p></div>
             </div>
-            <section className="seo-preview-panel" aria-label="Search result preview">
+            <section className="seo-preview-panel" aria-label={t('Search result preview')}>
               <div className="score-heading">
-                <div><p className="eyebrow">SEARCH RESULT PREVIEW</p><h3>How this article may appear</h3></div>
-                <Link to="/settings">Site settings</Link>
+                <div><p className="eyebrow">{t('SEARCH RESULT PREVIEW')}</p><h3>{t('How this article may appear')}</h3></div>
+                <Link to="/settings">{t('Site settings')}</Link>
               </div>
               {previewError ? (
-                <p className="error-banner" role="alert">{previewError} <Link to="/settings">Review site settings</Link>.</p>
+                <p className="error-banner" role="alert">{t(previewError)} <Link to="/settings">{t('Review site settings')}</Link>.</p>
               ) : (
                 <div className="search-result-preview">
                   <p className="search-result-url">{previewUrl}</p>
@@ -396,54 +402,54 @@ export default function ReviewPage() {
                   <p>{selectedDraft.metaDescription?.trim() || selectedDraft.socialDescription || selectedDraft.summary}</p>
                 </div>
               )}
-              <p className="translation-note">Preview only. No external URL is opened, checked, or published.</p>
+              <p className="translation-note">{t('Preview only. No external URL is opened, checked, or published.')}</p>
             </section>
-            <section className="score-panel" aria-label="Editorial fit score">
+            <section className="score-panel" aria-label={t('Editorial fit score')}>
               <div className="score-heading">
-                <div><p className="eyebrow">EDITORIAL FIT</p><h3>Signals to inspect</h3></div>
-                <span>{selectedDraft.scoreOrigin === 'ollama' ? 'Ollama estimate · not a verdict' : 'Illustrative sample scores'}</span>
+                <div><p className="eyebrow">{t('EDITORIAL FIT')}</p><h3>{t('Signals to inspect')}</h3></div>
+                <span>{t(selectedDraft.scoreOrigin === 'ollama' ? 'Ollama estimate · not a verdict' : 'Illustrative sample scores')}</span>
               </div>
               <div className="score-grid">
-                <Score label="Useful" score={selectedDraft.score.usefulness} />
-                <Score label="Distinct" score={selectedDraft.score.distinction} />
-                <Score label="Voice fit" score={selectedDraft.score.voiceFit} />
-                <Score label="Sources" score={selectedDraft.score.sourcing} />
+                <Score label={t('Useful')} score={selectedDraft.score.usefulness} />
+                <Score label={t('Distinct')} score={selectedDraft.score.distinction} />
+                <Score label={t('Voice fit')} score={selectedDraft.score.voiceFit} />
+                <Score label={t('Sources')} score={selectedDraft.score.sourcing} />
               </div>
-              <p className="score-footnote">{selectedDraft.scoreOrigin === 'ollama' ? `${selectedDraft.scoreRationale} Scores are model estimates, not verified evidence or audience predictions.` : 'Sample values—not model output or a prediction of audience response.'}</p>
+              <p className="score-footnote">{selectedDraft.scoreOrigin === 'ollama' ? `${selectedDraft.scoreRationale} ${t('Scores are model estimates, not verified evidence or audience predictions.')}` : t('Sample values—not model output or a prediction of audience response.')}</p>
             </section>
             <div className="draft-extras">
-              <div><span>Featured image idea</span><p>{selectedDraft.featuredImage}</p></div>
-              <div><span>Suggested tags</span><p>{selectedDraft.tags.join(' · ') || 'No tags suggested'}</p></div>
+              <div><span>{t('Featured image idea')}</span><p>{selectedDraft.featuredImage}</p></div>
+              <div><span>{t('Suggested tags')}</span><p>{selectedDraft.tags.join(' · ') || t('No tags suggested')}</p></div>
               <div>
-                <span>Claims to verify</span>
+                <span>{t('Claims to verify')}</span>
                 <ul>
                   {(selectedDraft.claimsToVerify ?? []).map((claim) => <li key={claim}>{claim}</li>)}
-                  {(selectedDraft.claimsToVerify ?? []).length === 0 && <li>No specific claims flagged; still review factual statements.</li>}
+                  {(selectedDraft.claimsToVerify ?? []).length === 0 && <li>{t('No specific claims flagged; still review factual statements.')}</li>}
                 </ul>
               </div>
-              <div><span>Research notes</span><ul>{(selectedDraft.researchNotes ?? []).map((note) => <li key={note}>{note}</li>)}</ul></div>
+              <div><span>{t('Research notes')}</span><ul>{(selectedDraft.researchNotes ?? []).map((note) => <li key={note}>{note}</li>)}</ul></div>
             </div>
-            <section className="translation-panel" aria-label="Translation preview">
+            <section className="translation-panel" aria-label={t('Translation preview')}>
               <div className="translation-heading">
-                <div><p className="eyebrow">TRANSLATION PREVIEW</p><h3>Compare the original with a translation</h3></div>
-                <span>{ollamaSettings.settings.translationModel} · local only</span>
+                <div><p className="eyebrow">{t('TRANSLATION PREVIEW')}</p><h3>{t('Compare the original with a translation')}</h3></div>
+                <span>{ollamaSettings.settings.translationModel} · {t('local only')}</span>
               </div>
               <div className="translation-controls">
                 <label className="translation-language">
-                  <span>Translate to</span>
+                  <span>{t('Translate to')}</span>
                   <input onChange={(event) => setTargetLanguage(event.target.value)} value={targetLanguage} />
                 </label>
                 <button className="button button-quiet" disabled={translationBusy} onClick={() => void translateSelectedDraft()} type="button">
-                  {translationBusy ? 'Translating…' : `Translate with ${ollamaSettings.settings.translationModel}`}
+                  {translationBusy ? t('Translating…') : t('Translate with {model}', { model: ollamaSettings.settings.translationModel })}
                 </button>
               </div>
-              <p className="translation-note">Preview only; it is not saved. Review meaning, names, and factual claims before using a translation. Requires Ollama and the local translation model.</p>
-              <p className="translation-note">Choose the model in <Link to="/settings">Settings</Link>.</p>
-              {translationError && <p className="error-banner" role="alert">{translationError}</p>}
+              <p className="translation-note">{t('Preview only; it is not saved. Review meaning, names, and factual claims before using a translation. Requires Ollama and the local translation model.')}</p>
+              <p className="translation-note">{t('Choose the model in')} <Link to="/settings">{t('Settings')}</Link>.</p>
+              {translationError && <p className="error-banner" role="alert">{t(translationError)}</p>}
               {translation && (
                 <div className="translation-columns" aria-live="polite">
-                  <section className="translation-column" aria-label="English source">
-                    <p className="eyebrow">ENGLISH SOURCE</p>
+                  <section className="translation-column" aria-label={t('English source')}>
+                    <p className="eyebrow">{t('ENGLISH SOURCE')}</p>
                     <h4>{translation.source.title}</h4>
                     <p className="translation-summary">{translation.source.summary}</p>
                     {translation.source.blocks.map((block, index) => (
@@ -452,8 +458,8 @@ export default function ReviewPage() {
                         : <p key={`${index}-${block.text}`}>{block.text}</p>
                     ))}
                   </section>
-                  <section className="translation-column" aria-label={`${translation.targetLanguage} translation`}>
-                    <p className="eyebrow">{translation.targetLanguage.toUpperCase()} TRANSLATION</p>
+                  <section className="translation-column" aria-label={t('{language} translation', { language: translation.targetLanguage })}>
+                    <p className="eyebrow">{t('{language} translation', { language: translation.targetLanguage.toUpperCase() })}</p>
                     <h4>{translation.translated.title}</h4>
                     <p className="translation-summary">{translation.translated.summary}</p>
                     {translation.translated.blocks.map((block, index) => (
@@ -471,12 +477,12 @@ export default function ReviewPage() {
               onChange={(body) => changeWorkingDraft({ body })}
             />
             <div className="review-actions">
-              <span className="status-message" role="status">{hasUnsavedChanges ? 'Unsaved changes' : message}</span>
+              <span className="status-message" role="status">{hasUnsavedChanges ? t('Unsaved changes') : t(message)}</span>
               <div className="button-row">
-                <button className="button button-quiet" onClick={() => { setCopyMessage(''); setShowArticlePreview(true) }} type="button">View as HTML</button>
-                <button className="button button-quiet" onClick={() => void updateDraft({ status: 'declined' })} type="button">Decline</button>
-                <button className="button button-quiet" disabled={!hasUnsavedChanges} onClick={() => void updateDraft()} type="button">Save changes</button>
-                <button className="button button-primary" onClick={() => void updateDraft({ status: 'approved' })} type="button">Approve for schedule</button>
+                <button className="button button-quiet" onClick={() => { setCopyMessage(''); setShowArticlePreview(true) }} type="button">{t('View as HTML')}</button>
+                <button className="button button-quiet" onClick={() => void updateDraft({ status: 'declined' })} type="button">{t('Decline')}</button>
+                <button className="button button-quiet" disabled={!hasUnsavedChanges} onClick={() => void updateDraft()} type="button">{t('Save changes')}</button>
+                <button className="button button-primary" onClick={() => void updateDraft({ status: 'approved' })} type="button">{t('Approve for schedule')}</button>
               </div>
             </div>
           </article>
@@ -486,23 +492,23 @@ export default function ReviewPage() {
         <div className="article-preview-overlay">
           <section aria-labelledby="article-preview-title" aria-modal="true" className="article-preview-dialog" role="dialog">
             <div className="article-preview-actions">
-              <p className="eyebrow">RENDERED ARTICLE · HTML PREVIEW</p>
+              <p className="eyebrow">{t('RENDERED ARTICLE · HTML PREVIEW')}</p>
               <div className="button-row">
                 <button className="button button-quiet" disabled={copyBusy} onClick={() => void copyArticle()} type="button">
-                  {copyBusy ? 'Copying…' : 'Copy article'}
+                  {copyBusy ? t('Copying…') : t('Copy article')}
                 </button>
-                <button className="button button-primary" onClick={() => window.print()} type="button">Print / Save as PDF</button>
-                <button autoFocus className="button button-quiet" onClick={() => setShowArticlePreview(false)} type="button">Close preview</button>
+                <button className="button button-primary" onClick={() => window.print()} type="button">{t('Print / Save as PDF')}</button>
+                <button autoFocus className="button button-quiet" onClick={() => setShowArticlePreview(false)} type="button">{t('Close preview')}</button>
               </div>
             </div>
-            {copyMessage && <p className="article-preview-copy-status" role="status">{copyMessage}</p>}
+            {copyMessage && <p className="article-preview-copy-status" role="status">{t(copyMessage)}</p>}
             <article className="article-preview-sheet">
               <p className="eyebrow">{categoryLabel(selectedDraft.category)}</p>
               <h1 id="article-preview-title">{selectedDraft.title}</h1>
               <p className="article-preview-summary">{selectedDraft.summary}</p>
               <ArticlePreviewContent draft={selectedDraft} />
             </article>
-            <p className="article-preview-print-note">To create a PDF, choose “Save as PDF” in your browser’s print dialog.</p>
+            <p className="article-preview-print-note">{t('To create a PDF, choose “Save as PDF” in your browser’s print dialog.')}</p>
           </section>
         </div>
       )}

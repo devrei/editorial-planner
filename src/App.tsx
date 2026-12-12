@@ -1,5 +1,5 @@
 import { Suspense, lazy, useLayoutEffect, useState } from 'react'
-import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { createHashRouter, NavLink, Outlet, RouterProvider } from 'react-router-dom'
 import {
   BrandGuidePage,
   GeneratePage,
@@ -8,6 +8,7 @@ import {
   SchedulePage,
   SettingsPage,
 } from './pages'
+import { LocalizationProvider, locales, useTranslation } from './localization'
 import './App.css'
 
 const ReviewPage = lazy(() => import('./ReviewPage'))
@@ -19,6 +20,11 @@ const navigation = [
   { to: '/schedule', label: 'Schedule' },
   { to: '/settings', label: 'Settings' },
 ]
+
+function EditorLoadingFallback() {
+  const { t } = useTranslation()
+  return <div className="demo-page editor-loading">{t('Opening article editor…')}</div>
+}
 
 type Theme = 'light' | 'dark'
 const THEME_STORAGE_KEY = 'editorial-planner.theme.v1'
@@ -44,16 +50,18 @@ function Header({
   themeError: string
   onToggleTheme: () => void
 }) {
+  const { locale, setLocale, t, error: languageError } = useTranslation()
+
   return (
     <header className="site-header">
-      <NavLink className="wordmark" to="/" aria-label="Editorial Planner home">
+      <NavLink className="wordmark" to="/" aria-label={t('Editorial Planner home')}>
         <span className="wordmark-mark" aria-hidden="true">E</span>
         <span>Editorial<span className="wordmark-light"> Planner</span></span>
       </NavLink>
 
-      <nav className="main-nav" aria-label="Main navigation">
+      <nav className="main-nav" aria-label={t('Main navigation')}>
         <NavLink end to="/" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
-          Overview
+          {t('Overview')}
         </NavLink>
         {navigation.map((item) => (
           <NavLink
@@ -61,31 +69,53 @@ function Header({
             to={item.to}
             className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
           >
-            {item.label}
+            {t(item.label)}
           </NavLink>
         ))}
       </nav>
 
       <div className="header-actions">
+        <label className="language-select">
+          <span className="visually-hidden">{t('Interface language')}</span>
+          <select aria-label={t('Interface language')} onChange={(event) => setLocale(event.target.value as typeof locale)} value={locale}>
+            {locales.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </label>
         <button
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          aria-label={t('Switch to {theme} theme', { theme: t(theme === 'dark' ? 'Light' : 'Dark') })}
           aria-pressed={theme === 'dark'}
           className="theme-toggle"
           onClick={onToggleTheme}
-          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          title={t('Switch to {theme} theme', { theme: t(theme === 'dark' ? 'Light' : 'Dark') })}
           type="button"
         >
           <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
-          {theme === 'dark' ? 'Light' : 'Dark'}
+          {t(theme === 'dark' ? 'Light' : 'Dark')}
         </button>
-        <span className="local-badge"><span aria-hidden="true" /> Local-first demo</span>
+        <span className="local-badge"><span aria-hidden="true" /> {t('Local-first demo')}</span>
         {themeError && <span className="theme-feedback" role="status">{themeError}</span>}
+        {languageError && <span className="theme-feedback" role="status">{languageError}</span>}
       </div>
     </header>
   )
 }
 
-function App() {
+function AppFrame({ theme, themeError, onToggleTheme }: { theme: Theme; themeError: string; onToggleTheme: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className="app-shell">
+      <Header onToggleTheme={onToggleTheme} theme={theme} themeError={themeError} />
+      <main><Outlet /></main>
+      <footer className="site-footer">
+        <span>{t('Made for thoughtful publishing, not a content treadmill.')}</span>
+        <span>{t('Local-first · Human-reviewed · MIT licensed')}</span>
+        <span className="translation-disclaimer">{t('Translations are AI-generated and provided for convenience. Please verify important information.')}</span>
+      </footer>
+    </div>
+  )
+}
+
+function AppShell() {
   const [themePreference, setThemePreference] = useState(readThemePreference)
   const { theme, error: themeError } = themePreference
 
@@ -108,27 +138,30 @@ function App() {
   }
 
   return (
-    <HashRouter>
-      <div className="app-shell">
-        <Header onToggleTheme={toggleTheme} theme={theme} themeError={themeError} />
-        <main>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/brand" element={<BrandGuidePage />} />
-            <Route path="/generate" element={<GeneratePage />} />
-            <Route path="/review" element={<Suspense fallback={<div className="demo-page editor-loading">Opening article editor…</div>}><ReviewPage /></Suspense>} />
-            <Route path="/schedule" element={<SchedulePage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </main>
-        <footer className="site-footer">
-          <span>Made for thoughtful publishing, not a content treadmill.</span>
-          <span>Local-first · Human-reviewed · MIT licensed</span>
-        </footer>
-      </div>
-    </HashRouter>
+    <LocalizationProvider>
+      <AppFrame onToggleTheme={toggleTheme} theme={theme} themeError={themeError} />
+    </LocalizationProvider>
   )
+}
+
+const router = createHashRouter([
+  {
+    path: '/',
+    element: <AppShell />,
+    children: [
+      { index: true, element: <LandingPage /> },
+      { path: 'brand', element: <BrandGuidePage /> },
+      { path: 'generate', element: <GeneratePage /> },
+      { path: 'review', element: <Suspense fallback={<EditorLoadingFallback />}><ReviewPage /></Suspense> },
+      { path: 'schedule', element: <SchedulePage /> },
+      { path: 'settings', element: <SettingsPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+])
+
+function App() {
+  return <RouterProvider router={router} />
 }
 
 export default App

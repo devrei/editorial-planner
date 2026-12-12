@@ -30,6 +30,9 @@ generation and translation. Refresh installed model suggestions from Ollama,
 or type a model name. The browser does not download model weights; install them
 locally with `ollama pull model-name`. Defaults are `gpt-oss:20b` and
 `translategemma:27b`.
+Saved model settings are validated when loaded; invalid values fall back to
+defaults with a prompt to review and save again. Unsaved settings changes warn
+before navigating away or closing the page.
 
 If the browser cannot connect, configure Ollama's `OLLAMA_ORIGINS` to allow
 `http://localhost:5173`, then restart Ollama. Do not remove any origins you
@@ -56,7 +59,13 @@ local preview only: it does not open, verify, or publish the resulting URL.
 - **Brand guide** — a three-step writing-profile wizard saved in this browser.
 - **Theme** — switch between light and dark from the header; the choice is saved
   in this browser.
+- **Interface language** — choose English, Mexican Spanish, Tagalog, Korean,
+  Hindi, Mandarin Chinese, Japanese, or Arabic from the header. The choice is
+  saved in this browser; Arabic uses a right-to-left layout. Translations are
+  AI-generated for convenience, so verify important information.
 - **Settings** — configure local Ollama models and site URL previews.
+  Settings are validated when loaded, and unsaved edits are flagged and
+  protected from accidental navigation.
 - **Generate** — choose a topic mix across four categories, up to 50 drafts.
 - **Review drafts** — edit article details and body, inspect the SEO preview,
   preview the rendered article, copy formatted content, and print or save it as a PDF from the browser.

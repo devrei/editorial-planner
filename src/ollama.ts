@@ -208,34 +208,49 @@ export function loadOllamaSettings(): { settings: OllamaSettings; error: string 
     const saved = localStorage.getItem(OLLAMA_SETTINGS_KEY)
     if (!saved) return { settings: defaultOllamaSettings, error: '' }
     const parsed: unknown = JSON.parse(saved)
-    if (!parsed || typeof parsed !== 'object') throw new Error('Invalid settings object.')
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Invalid settings object.')
+    }
     const stored = parsed as {
       baseUrl?: unknown
       generationModel?: unknown
       translationModel?: unknown
       model?: unknown
     }
+    const has = (key: keyof typeof stored) => Object.prototype.hasOwnProperty.call(stored, key)
+    if ((has('baseUrl') && typeof stored.baseUrl !== 'string')
+      || (has('generationModel') && typeof stored.generationModel !== 'string')
+      || (has('translationModel') && typeof stored.translationModel !== 'string')
+      || (has('model') && typeof stored.model !== 'string')) {
+      throw new Error('Saved settings contain values with an unexpected type.')
+    }
+    const normalizedGenerationModel = typeof stored.generationModel === 'string'
+      ? stored.generationModel.trim()
+      : typeof stored.model === 'string' ? stored.model.trim() : DEFAULT_OLLAMA_MODEL
+    const normalizedTranslationModel = typeof stored.translationModel === 'string'
+      ? stored.translationModel.trim()
+      : DEFAULT_TRANSLATION_MODEL
+    if (!normalizedGenerationModel || !normalizedTranslationModel) {
+      throw new Error('Both a generation model and a translation model are required.')
+    }
     return {
       settings: {
-        baseUrl: typeof stored.baseUrl === 'string' ? stored.baseUrl : DEFAULT_OLLAMA_URL,
-        generationModel: typeof stored.generationModel === 'string'
-          ? stored.generationModel
-          : typeof stored.model === 'string' ? stored.model : DEFAULT_OLLAMA_MODEL,
-        translationModel: typeof stored.translationModel === 'string'
-          ? stored.translationModel
-          : DEFAULT_TRANSLATION_MODEL,
+        baseUrl: normalizeOllamaUrl(typeof stored.baseUrl === 'string' ? stored.baseUrl : DEFAULT_OLLAMA_URL),
+        generationModel: normalizedGenerationModel,
+        translationModel: normalizedTranslationModel,
       },
       error: '',
     }
-  } catch {
+  } catch (reason) {
+    const detail = reason instanceof Error ? reason.message : String(reason)
     return {
       settings: defaultOllamaSettings,
-      error: 'Saved model settings could not be read. Visit Models settings and save them again.',
+      error: `Saved model settings are invalid or unreadable. ${detail} Defaults were loaded; review and save them again.`,
     }
   }
 }
 
-export function saveOllamaSettings(settings: OllamaSettings): void {
+export function saveOllamaSettings(settings: OllamaSettings): OllamaSettings {
   const normalized = {
     baseUrl: normalizeOllamaUrl(settings.baseUrl),
     generationModel: settings.generationModel.trim(),
@@ -245,6 +260,7 @@ export function saveOllamaSettings(settings: OllamaSettings): void {
     throw new Error('Enter both a generation model and a translation model.')
   }
   localStorage.setItem(OLLAMA_SETTINGS_KEY, JSON.stringify(normalized))
+  return normalized
 }
 
 function isGeneratedDraft(value: unknown): value is GeneratedDraft {
