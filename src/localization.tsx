@@ -18,6 +18,7 @@ type Translator = (message: string, values?: TranslationValues) => string
 const localeIds = new Set<string>(locales.map(({ id }) => id))
 const LANGUAGE_STORAGE_KEY = 'editorial-planner.language.v1'
 
+// English source phrases are keys so untranslated UI can fall back without hiding missing entries.
 const messages: Record<string, Partial<Record<Locale, string>>> = {
   'Interface language': {
     'es-MX': 'Idioma de la interfaz', tl: 'Wika ng interface', ko: '인터페이스 언어', hi: 'इंटरफ़ेस की भाषा',
@@ -473,6 +474,7 @@ const messages: Record<string, Partial<Record<Locale, string>>> = {
   'Translation preview': { 'es-MX': 'Vista previa de traducción', tl: 'Preview ng salin', ko: '번역 미리보기', hi: 'अनुवाद पूर्वावलोकन', 'zh-CN': '翻译预览', ja: '翻訳プレビュー', ar: 'معاينة الترجمة' },
 }
 
+// Locale preference and document direction are kept in sync by the provider below.
 function readLocalePreference(): { locale: Locale; error: string } {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY)

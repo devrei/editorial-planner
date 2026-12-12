@@ -7,6 +7,7 @@ export const DEFAULT_OLLAMA_MODEL = 'gpt-oss:20b'
 export const DEFAULT_TRANSLATION_MODEL = 'translategemma:27b'
 export const DEFAULT_TRANSLATION_LANGUAGE = 'Spanish'
 
+// Browser-local model preferences and the Ollama connection helpers.
 export interface OllamaSettings {
   baseUrl: string
   generationModel: string
@@ -269,6 +270,7 @@ export function saveOllamaSettings(settings: OllamaSettings): OllamaSettings {
   return normalized
 }
 
+// Validate structured model output before converting it into editor HTML.
 function isGeneratedDraft(value: unknown): value is GeneratedDraft {
   if (!value || typeof value !== 'object') return false
   const draft = value as Partial<GeneratedDraft>
@@ -321,6 +323,7 @@ function toHtml(draft: GeneratedDraft): string {
   return `<p>${escapeHtml(draft.opening)}</p>${sections}<p>${escapeHtml(draft.ending)}</p>`
 }
 
+// Translation preview sends article blocks to the local model without changing the saved draft.
 function articleBlocksFromHtml(html: string): TranslationBlock[] {
   const parsed = new DOMParser().parseFromString(html, 'text/html')
   return Array.from(parsed.body.children).flatMap((element) => {

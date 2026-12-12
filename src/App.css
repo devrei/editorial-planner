@@ -177,6 +177,7 @@ main {
   text-align: end;
 }
 
+/* Landing and shared page layout */
 .landing-page,
 .demo-page {
   width: min(1200px, calc(100% - 64px));
@@ -530,6 +531,7 @@ p {
   line-height: 1.7;
 }
 
+/* Brand-guide wizard and shared form surfaces */
 .wizard-card,
 .generator-card,
 .review-card,
@@ -732,6 +734,7 @@ input:focus {
   font-size: 8px;
 }
 
+/* Generation and local settings */
 .generator-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.7fr);
@@ -1144,6 +1147,7 @@ input:focus {
   border-color: #ebd0ca;
 }
 
+/* Draft review and editing */
 .review-layout {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
@@ -1778,6 +1782,7 @@ input:focus {
   font-size: 10px;
 }
 
+/* Weekly schedule */
 .schedule-toolbar {
   padding: 18px 21px;
   display: flex;
@@ -2020,6 +2025,7 @@ input:focus {
   margin-top: 4px;
 }
 
+/* Responsive layout adjustments */
 @media (max-width: 940px) {
   .site-header {
     width: min(100% - 40px, 1200px);
@@ -2293,6 +2299,7 @@ input:focus {
   }
 }
 
+/* Dark-theme overrides */
 html[data-theme='dark'] .app-shell {
   color: var(--ink);
   background: var(--paper);
@@ -2657,6 +2664,7 @@ html[data-theme='dark'] .site-footer {
   border-color: var(--line);
 }
 
+/* Print-only article preview */
 @media print {
   @page {
     margin: 22mm 18mm;

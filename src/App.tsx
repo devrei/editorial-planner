@@ -11,7 +11,7 @@ import {
 import { LocalizationProvider, locales, useTranslation } from './localization'
 import './App.css'
 
-const ReviewPage = lazy(() => import('./ReviewPage'))
+const ReviewPage = lazy(() => import('./pages/ReviewPage'))
 
 const navigation = [
   { to: '/brand', label: 'Brand guide' },

@@ -2,19 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Link } from 'react-router-dom'
-import { categoryLabel, type EditorialDraft } from './data'
+import { categoryLabel, type EditorialDraft } from '../data'
 import {
   DEFAULT_TRANSLATION_LANGUAGE,
   loadOllamaSettings,
   translateArticleForPreview,
   type ArticleTranslation,
-} from './ollama'
-import { buildPreviewUrl, loadPublishingSettings } from './publishing'
-import { getDrafts, saveDraft } from './storage'
-import { useTranslation } from './localization'
-import { countArticleBodyCharacters, INPUT_LIMITS } from './limits'
+} from '../ollama'
+import { buildPreviewUrl, loadPublishingSettings } from '../publishing'
+import { getDrafts, saveDraft } from '../storage'
+import { useTranslation } from '../localization'
+import { countArticleBodyCharacters, INPUT_LIMITS } from '../limits'
 
 function getSafeArticleContent(bodyHtml: string): { html: string; text: string } {
+  // Keep only editor-supported markup and safe link protocols before copying HTML.
   const parsed = new DOMParser().parseFromString(bodyHtml, 'text/html')
   const allowedTags = new Set([
     'A', 'B', 'BLOCKQUOTE', 'BR', 'CODE', 'DEL', 'EM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',

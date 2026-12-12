@@ -84,6 +84,17 @@ One is an Ollama-generated sample with unverified claims explicitly flagged for
 review. Sample scores are illustrative; generated scores are labeled as model
 estimates.
 
+## Code map
+
+- `src/App.tsx` owns the shared shell and route wiring.
+- `src/pages/` contains one module per screen, a shared `PageIntro`, and a barrel
+  export for route components. `src/pages/ReviewPage.tsx` owns draft editing and preview.
+- `src/brand.ts`, `src/ollama.ts`, `src/publishing.ts`, and `src/storage.ts`
+  isolate browser settings, model workflows, URL previews, and draft persistence.
+- `src/localization.tsx` owns language preferences and the UI translation
+  catalog; `src/App.css` has section comments for screen, responsive, theme,
+  and print styles.
+
 ## Development checks
 
 ```sh
