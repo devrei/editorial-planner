@@ -54,6 +54,8 @@ local preview only: it does not open, verify, or publish the resulting URL.
 ## Explore
 
 - **Brand guide** — a three-step writing-profile wizard saved in this browser.
+- **Theme** — switch between light and dark from the header; the choice is saved
+  in this browser.
 - **Settings** — configure local Ollama models and site URL previews.
 - **Generate** — choose a topic mix across four categories, up to 50 drafts.
 - **Review drafts** — edit article details and body, inspect the SEO preview,

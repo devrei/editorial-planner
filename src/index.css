@@ -1,7 +1,8 @@
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: #28372d;
-  background: #f8f7f1;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -11,15 +12,64 @@
   --surface: #fffefa;
   --ink: #26372d;
   --forest: #364f3f;
+  --forest-strong: #294733;
   --moss: #7a8a68;
   --clay: #b46f58;
   --muted: #687168;
   --line: #e4e5db;
   --sage-light: #edf0e7;
+  --surface-soft: #f6f6f0;
+  --surface-inset: #f0f1e9;
+  --surface-raised: #fffefa;
+  --text-soft: #596258;
+  --text-subtle: #81867d;
+  --text-strong: #354538;
+  --border-control: #dfe2d8;
+  --accent-link: #1a0dab;
+  --success-bg: #e6efe5;
+  --success-text: #376447;
+  --warning-bg: #f5f0e1;
+  --warning-text: #645233;
+  --error-bg: #f7e9e6;
+  --error-text: #7f3936;
+  --focus-ring: rgba(180, 111, 88, 0.48);
+  --selection-bg: #496551;
+  --selection-ink: #fff;
   --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
 
   font-optical-sizing: auto;
   font-weight: 400;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #171c18;
+  --surface: #222a24;
+  --ink: #e6ebe4;
+  --forest: #a9c2ad;
+  --forest-strong: #405d47;
+  --moss: #a9bd9a;
+  --clay: #e0a083;
+  --muted: #a8b1a8;
+  --line: #3a453c;
+  --sage-light: #303b32;
+  --surface-soft: #2a332c;
+  --surface-inset: #1d241f;
+  --surface-raised: #28312a;
+  --text-soft: #c0c8bf;
+  --text-subtle: #a6b0a7;
+  --text-strong: #e4e9e2;
+  --border-control: #4a574c;
+  --accent-link: #a7b9ff;
+  --success-bg: #293d2d;
+  --success-text: #b7d5b9;
+  --warning-bg: #413824;
+  --warning-text: #ead5a2;
+  --error-bg: #482c2a;
+  --error-text: #f0b5ac;
+  --focus-ring: rgba(224, 160, 131, 0.62);
+  --selection-bg: #526e56;
+  --selection-ink: #fff;
 }
 
 * {
@@ -47,13 +97,13 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid rgba(180, 111, 88, 0.48);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
 ::selection {
-  color: #fff;
-  background: #496551;
+  color: var(--selection-ink);
+  background: var(--selection-bg);
 }
 
 @media (prefers-reduced-motion: reduce) {
