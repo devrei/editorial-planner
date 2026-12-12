@@ -1649,6 +1649,14 @@ input:focus {
   text-align: center;
 }
 
+.article-preview-copy-status {
+  margin: 0;
+  padding: 9px 18px;
+  color: #405c47;
+  background: #edf3e9;
+  font-size: 10px;
+}
+
 .schedule-toolbar {
   padding: 18px 21px;
   display: flex;
@@ -2194,7 +2202,8 @@ input:focus {
   }
 
   .article-preview-actions,
-  .article-preview-print-note {
+  .article-preview-print-note,
+  .article-preview-copy-status {
     display: none !important;
   }
 

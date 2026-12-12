@@ -12,6 +12,59 @@ import {
 import { buildPreviewUrl, loadPublishingSettings } from './publishing'
 import { getDrafts, saveDraft } from './storage'
 
+function getSafeArticleContent(bodyHtml: string): { html: string; text: string } {
+  const parsed = new DOMParser().parseFromString(bodyHtml, 'text/html')
+  const allowedTags = new Set([
+    'A', 'B', 'BLOCKQUOTE', 'BR', 'CODE', 'DEL', 'EM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+    'HR', 'I', 'LI', 'OL', 'P', 'PRE', 'S', 'STRONG', 'UL',
+  ])
+  const removedTags = new Set(['IFRAME', 'OBJECT', 'SCRIPT', 'STYLE', 'SVG'])
+
+  function cleanChildren(parent: Node) {
+    for (const child of Array.from(parent.childNodes)) {
+      if (!(child instanceof Element)) continue
+      if (removedTags.has(child.tagName)) {
+        child.remove()
+        continue
+      }
+      cleanChildren(child)
+      if (!allowedTags.has(child.tagName)) {
+        child.replaceWith(...Array.from(child.childNodes))
+        continue
+      }
+      for (const attribute of Array.from(child.attributes)) {
+        if (child.tagName === 'A' && attribute.name === 'href') {
+          try {
+            const url = new URL(attribute.value, document.baseURI)
+            if (['http:', 'https:', 'mailto:'].includes(url.protocol)) {
+              child.setAttribute('href', url.toString())
+              continue
+            }
+          } catch {
+            // Invalid links are removed from the copied markup.
+          }
+        }
+        child.removeAttribute(attribute.name)
+      }
+    }
+  }
+
+  cleanChildren(parsed.body)
+  return {
+    html: parsed.body.innerHTML,
+    text: parsed.body.innerText || parsed.body.textContent || '',
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
 function DraftEditor({
   draft,
   onChange,
@@ -78,6 +131,8 @@ export default function ReviewPage() {
   const [translationBusy, setTranslationBusy] = useState(false)
   const [translationError, setTranslationError] = useState('')
   const [showArticlePreview, setShowArticlePreview] = useState(false)
+  const [copyBusy, setCopyBusy] = useState(false)
+  const [copyMessage, setCopyMessage] = useState('')
   const [message, setMessage] = useState('Loading your local drafts…')
   const [error, setError] = useState('')
   const [ollamaSettings] = useState(loadOllamaSettings)
@@ -214,6 +269,36 @@ export default function ReviewPage() {
       setError('')
     } catch {
       setError('The draft could not be saved to browser storage.')
+    }
+  }
+
+  async function copyArticle() {
+    if (!selectedDraft) return
+    setCopyBusy(true)
+    setCopyMessage('')
+    try {
+      const clipboard = navigator.clipboard
+      if (!clipboard) throw new Error('Clipboard access is unavailable in this browser context.')
+      const body = getSafeArticleContent(selectedDraft.body)
+      const plainText = [selectedDraft.title, selectedDraft.summary, body.text.trim()]
+        .filter(Boolean)
+        .join('\n\n')
+      const html = `<article><h1>${escapeHtml(selectedDraft.title)}</h1><p>${escapeHtml(selectedDraft.summary)}</p>${body.html}</article>`
+      if (clipboard.write && typeof ClipboardItem !== 'undefined') {
+        await clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([plainText], { type: 'text/plain' }),
+        })])
+        setCopyMessage('Formatted article copied to the clipboard.')
+      } else {
+        await clipboard.writeText(plainText)
+        setCopyMessage('Plain-text article copied to the clipboard.')
+      }
+    } catch (reason) {
+      const detail = reason instanceof Error ? reason.message : String(reason)
+      setCopyMessage(`Could not copy the article. ${detail}`)
+    } finally {
+      setCopyBusy(false)
     }
   }
 
@@ -388,7 +473,7 @@ export default function ReviewPage() {
             <div className="review-actions">
               <span className="status-message" role="status">{hasUnsavedChanges ? 'Unsaved changes' : message}</span>
               <div className="button-row">
-                <button className="button button-quiet" onClick={() => setShowArticlePreview(true)} type="button">View as HTML</button>
+                <button className="button button-quiet" onClick={() => { setCopyMessage(''); setShowArticlePreview(true) }} type="button">View as HTML</button>
                 <button className="button button-quiet" onClick={() => void updateDraft({ status: 'declined' })} type="button">Decline</button>
                 <button className="button button-quiet" disabled={!hasUnsavedChanges} onClick={() => void updateDraft()} type="button">Save changes</button>
                 <button className="button button-primary" onClick={() => void updateDraft({ status: 'approved' })} type="button">Approve for schedule</button>
@@ -403,10 +488,14 @@ export default function ReviewPage() {
             <div className="article-preview-actions">
               <p className="eyebrow">RENDERED ARTICLE · HTML PREVIEW</p>
               <div className="button-row">
+                <button className="button button-quiet" disabled={copyBusy} onClick={() => void copyArticle()} type="button">
+                  {copyBusy ? 'Copying…' : 'Copy article'}
+                </button>
                 <button className="button button-primary" onClick={() => window.print()} type="button">Print / Save as PDF</button>
                 <button autoFocus className="button button-quiet" onClick={() => setShowArticlePreview(false)} type="button">Close preview</button>
               </div>
             </div>
+            {copyMessage && <p className="article-preview-copy-status" role="status">{copyMessage}</p>}
             <article className="article-preview-sheet">
               <p className="eyebrow">{categoryLabel(selectedDraft.category)}</p>
               <h1 id="article-preview-title">{selectedDraft.title}</h1>

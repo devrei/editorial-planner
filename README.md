@@ -57,7 +57,7 @@ local preview only: it does not open, verify, or publish the resulting URL.
 - **Settings** — configure local Ollama models and site URL previews.
 - **Generate** — choose a topic mix across four categories, up to 50 drafts.
 - **Review drafts** — edit article details and body, inspect the SEO preview,
-  preview the rendered article, and print or save it as a PDF from the browser.
+  preview the rendered article, copy formatted content, and print or save it as a PDF from the browser.
   Save changes locally and approve or decline drafts; unsaved edits are protected
   when switching drafts. Compare an English draft with a local TranslateGemma
   translation preview; previews are not saved. Model scores are editorial estimates, not predictions.
