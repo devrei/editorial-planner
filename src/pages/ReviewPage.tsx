@@ -12,6 +12,7 @@ import {
 import { buildPreviewUrl, loadPublishingSettings } from '../publishing'
 import { getDrafts, saveDraft } from '../storage'
 import { useTranslation } from '../localization'
+import { ToolHeader } from './ToolHeader'
 import { countArticleBodyCharacters, INPUT_LIMITS } from '../limits'
 
 function getSafeArticleContent(bodyHtml: string): { html: string; text: string } {
@@ -382,11 +383,7 @@ export default function ReviewPage() {
 
   return (
     <div className="demo-page">
-      <div className="page-intro">
-        <p className="eyebrow">{t('DEMO SCREEN · 03')}</p>
-        <h1>{t('Read it. Question it. Make it yours.')}</h1>
-        <p className="intro-copy">{t('Inspect and edit a draft, check its search preview, then save it locally before deciding what happens next.')}</p>
-      </div>
+      <ToolHeader title={t('Review drafts')} copy={t('Inspect and edit a draft, check its search preview, then save it locally before deciding what happens next.')} />
       {error && <p className="error-banner" role="alert">{t(error)}</p>}
       {draftLoadError && <p className="error-banner" role="alert">{t('Could not open the local draft library. Check that this browser allows site storage. {detail}', { detail: draftLoadError })}</p>}
       <div className="review-layout">

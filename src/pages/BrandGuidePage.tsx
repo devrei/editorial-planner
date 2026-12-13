@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { defaultProfile, loadBrandProfile, saveBrandProfile, type BrandProfile } from '../brand'
 import { useTranslation } from '../localization'
 import { INPUT_LIMITS } from '../limits'
-import { PageIntro } from './PageIntro'
+import { ToolHeader } from './ToolHeader'
 
 export function BrandGuidePage() {
   const { t } = useTranslation()
@@ -37,11 +37,7 @@ export function BrandGuidePage() {
 
   return (
     <div className="demo-page">
-      <PageIntro
-        eyebrow={t('DEMO SCREEN · 01')}
-        title={t('Start with how you write.')}
-        copy={t('A short brand wizard creates an editable guide the generation step can reuse.')}
-      />
+      <ToolHeader title={t('Brand guide')} copy={t('A short brand wizard creates an editable guide the generation step can reuse.')} />
       <section className="wizard-card">
         <div className="wizard-steps" aria-label={t('Brand guide steps')}>
           {steps.map((label, index) => (

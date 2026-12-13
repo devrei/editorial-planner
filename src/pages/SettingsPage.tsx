@@ -4,7 +4,7 @@ import { listOllamaModels, loadOllamaSettings, saveOllamaSettings, type OllamaSe
 import { loadPublishingSettings, savePublishingSettings, type PublishingSettings } from '../publishing'
 import { useTranslation } from '../localization'
 import { INPUT_LIMITS } from '../limits'
-import { PageIntro } from './PageIntro'
+import { ToolHeader } from './ToolHeader'
 
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -104,11 +104,7 @@ export function SettingsPage() {
 
   return (
     <div className="demo-page">
-      <PageIntro
-        eyebrow={t('LOCAL SETTINGS')}
-        title={t('Configure the workflow around your publication.')}
-        copy={t('Choose local models and set the site details used for SEO previews. These preferences stay in this browser.')}
-      />
+      <ToolHeader title={t('Settings')} copy={t('Choose local models and set the site details used for SEO previews. These preferences stay in this browser.')} />
       <section className="generator-card settings-card">
         <div className="card-heading">
           <div><p className="eyebrow">{t('OLLAMA CONNECTION')}</p><h2>{t('Installed on this computer')}</h2></div>

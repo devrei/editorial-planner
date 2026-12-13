@@ -5,7 +5,7 @@ import { categories, type CategoryId } from '../data'
 import { generateArticleDraft, listOllamaModels, loadOllamaSettings } from '../ollama'
 import { getDrafts, saveDraft } from '../storage'
 import { useTranslation } from '../localization'
-import { PageIntro } from './PageIntro'
+import { ToolHeader } from './ToolHeader'
 
 export function GeneratePage() {
   const { t } = useTranslation()
@@ -104,11 +104,7 @@ export function GeneratePage() {
 
   return (
     <div className="demo-page">
-      <PageIntro
-        eyebrow={t('DEMO SCREEN · 02')}
-        title={t('Choose the mix. Keep the batch manageable.')}
-        copy={t('Connect to Ollama on this computer, set a count for each topic category, and generate inspectable drafts. The batch limit is 50.')}
-      />
+      <ToolHeader title={t('Generate')} copy={t('Connect to Ollama on this computer, set a count for each topic category, and generate inspectable drafts. The batch limit is 50.')} />
       <section className="generator-layout">
         <div className="generator-card">
           <div className="ollama-setup">

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { categoryLabel, type EditorialDraft, type EditorialStatus } from '../data'
 import { getDrafts, saveDraft } from '../storage'
 import { useTranslation } from '../localization'
-import { PageIntro } from './PageIntro'
+import { ToolHeader } from './ToolHeader'
 
 export function SchedulePage() {
   const { t, localeTag } = useTranslation()
@@ -127,11 +127,7 @@ export function SchedulePage() {
 
   return (
     <div className="demo-page">
-      <PageIntro
-        eyebrow={t('DEMO SCREEN · 04')}
-        title={t('Schedule the work you’ve approved.')}
-        copy={t('Assign approved drafts to a Tuesday or Thursday and scan the queue by week. The accelerated demo is local only.')}
-      />
+      <ToolHeader title={t('Schedule')} copy={t('Assign approved drafts to a Tuesday or Thursday and scan the queue by week. The accelerated demo is local only.')} />
       <section className="schedule-toolbar">
         <div>
           <p className="eyebrow">{t('WEEKLY EDITORIAL QUEUE')}</p>
