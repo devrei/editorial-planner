@@ -18,6 +18,11 @@ Open <http://localhost:5173/>. The overview, Technology, and FAQ pages describe
 the project; **Open the planner** goes to the tool itself (`#/app`), which has
 its own sidebar for the workflow steps and Settings.
 
+The public pages include search and social-sharing metadata, a branded favicon,
+and an app-share control. The share control uses the browser share sheet when
+available and otherwise copies the site URL. Hash-routed workspace screens are
+marked `noindex`; the portfolio overview, Technology, and FAQ pages are indexable.
+
 For the translation preview, install TranslateGemma separately:
 
 ```sh

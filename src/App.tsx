@@ -13,6 +13,7 @@ import {
 import { SiteLayout } from './layouts/SiteLayout'
 import { WorkspaceLayout } from './layouts/WorkspaceLayout'
 import { LocalizationProvider, useTranslation } from './localization'
+import { SeoMetadata } from './SeoMetadata'
 import { ThemeProvider } from './theme'
 import './App.css'
 
@@ -27,6 +28,7 @@ function AppProviders() {
   return (
     <ThemeProvider>
       <LocalizationProvider>
+        <SeoMetadata />
         <Outlet />
       </LocalizationProvider>
     </ThemeProvider>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#f8f7f1"/>
+  <circle cx="1065" cy="114" r="220" fill="#edf0e7"/>
+  <circle cx="1105" cy="590" r="245" fill="#efe9dd"/>
+  <rect x="76" y="74" width="66" height="66" rx="18" fill="#364f3f"/>
+  <path d="M95 91h31v7h-23v10h20v7h-20v10h23v7H95z" fill="#f8f7f1"/>
+  <text x="164" y="119" fill="#26372d" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700">Editorial Planner</text>
+  <text x="76" y="265" fill="#b46f58" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="4">A LOCAL-FIRST EDITORIAL WORKSPACE</text>
+  <text x="76" y="342" fill="#26372d" font-family="Georgia, 'Times New Roman', serif" font-size="58">Make room for the</text>
+  <text x="76" y="411" fill="#26372d" font-family="Georgia, 'Times New Roman', serif" font-size="58">ideas worth finishing.</text>
+  <text x="78" y="474" fill="#687168" font-family="Arial, Helvetica, sans-serif" font-size="24">AI helps with the work. You stay in charge.</text>
+  <rect x="852" y="206" width="242" height="300" rx="16" fill="#fffefa" stroke="#e4e5db" stroke-width="2"/>
+  <rect x="880" y="238" width="84" height="11" rx="5.5" fill="#b46f58"/>
+  <rect x="880" y="277" width="184" height="17" rx="8.5" fill="#364f3f"/>
+  <rect x="880" y="307" width="155" height="12" rx="6" fill="#dfe4d9"/>
+  <rect x="880" y="333" width="184" height="12" rx="6" fill="#dfe4d9"/>
+  <rect x="880" y="359" width="132" height="12" rx="6" fill="#dfe4d9"/>
+  <rect x="880" y="402" width="184" height="1" fill="#e4e5db"/>
+  <rect x="880" y="426" width="88" height="28" rx="14" fill="#edf0e7"/>
+  <text x="900" y="445" fill="#364f3f" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">HUMAN REVIEW</text>
+  <path d="M1064 485c23 6 36 21 41 45" stroke="#b46f58" stroke-linecap="round" stroke-width="5"/>
+  <circle cx="1106" cy="533" r="7" fill="#b46f58"/>
+</svg>

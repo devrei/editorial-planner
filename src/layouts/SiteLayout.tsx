@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from '../localization'
 import { PreferenceControls, Wordmark } from './PreferenceControls'
+import { ShareAppButton } from './ShareAppButton'
 
 const siteNavigation = [
   { to: '/', label: 'Overview', end: true },
@@ -37,6 +38,7 @@ export function SiteLayout() {
         <span>{t('Made for thoughtful publishing, not a content treadmill.')}</span>
         <span>{t('Local-first · Human-reviewed · MIT licensed')}</span>
         <span className="translation-disclaimer">{t('Translations are AI-generated and provided for convenience. Please verify important information.')}</span>
+        <ShareAppButton />
       </footer>
     </div>
   )
