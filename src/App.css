@@ -161,28 +161,30 @@ main {
 
 .site-footer {
   width: min(1200px, calc(100% - 64px));
-  min-height: 70px;
   margin: 44px auto 0;
-  display: flex;
-  justify-content: space-between;
+  padding: 16px 0 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 20px;
+  gap: 4px 20px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 11px;
 }
 
+/* Row 2, full width: a quiet note under the tagline and share button. */
 .translation-disclaimer {
-  max-width: 430px;
-  text-align: end;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: 10px;
 }
 
 .share-app-control {
   display: flex;
-  flex: 0 0 auto;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 2px;
+  text-align: end;
 }
 
 .share-app-button {
