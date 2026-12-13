@@ -4,12 +4,18 @@
   "description": "A local-first editorial workspace for human-guided AI drafting.",
   "license": "MIT",
   "type": "module",
+  "main": "desktop/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "desktop": "npm run build && electron .",
+    "desktop:package": "npm run build && electron-builder --mac dir --publish never",
     "typecheck": "tsc -b --pretty false && tsc -p tsconfig.tests.json --pretty false",
     "lint": "oxlint",
     "test": "vitest run",
+    "test:desktop": "node --test desktop/library.test.cjs",
+    "test:desktop:ui": "npm run build && node --test desktop/smoke.test.cjs",
+    "test:desktop:ollama": "node --test desktop/ollama.test.cjs",
     "test:e2e": "playwright test",
     "preview": "vite preview"
   },
@@ -17,21 +23,34 @@
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
     "dexie": "^4.4.7",
+    "markdown-it": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/turndown": "^5.0.6",
     "@vitejs/plugin-react": "^6.3.0",
     "fake-indexeddb": "^6.2.9",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "jsdom": "^31.2.0",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "com.devrei.editorialplanner",
+    "productName": "Editorial Planner",
+    "directories": { "output": "release" },
+    "files": ["dist/**/*", "desktop/**/*", "!desktop/*.test.cjs", "package.json"],
+    "mac": { "target": "dir", "identity": null }
   }
 }

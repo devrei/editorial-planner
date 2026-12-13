@@ -20,6 +20,28 @@ const LANGUAGE_STORAGE_KEY = 'editorial-planner.language.v1'
 
 // English source phrases are keys so untranslated UI can fall back without hiding missing entries.
 const messages: Record<string, Partial<Record<Locale, string>>> = {
+  'MACOS DESKTOP': {
+    'es-MX': 'APLICACIÓN DE MACOS', tl: 'MACOS DESKTOP', ko: 'MACOS 데스크톱',
+    hi: 'MACOS डेस्कटॉप', 'zh-CN': 'MACOS 桌面版', ja: 'MACOS デスクトップ', ar: 'تطبيق MACOS لسطح المكتب',
+  },
+  'Write in your own Markdown folder': {
+    'es-MX': 'Escribe en tu propia carpeta de Markdown', tl: 'Sumulat sa sarili mong Markdown folder',
+    ko: '나만의 Markdown 폴더에서 글쓰기', hi: 'अपने Markdown फ़ोल्डर में लिखें',
+    'zh-CN': '在自己的 Markdown 文件夹中写作', ja: '自分のMarkdownフォルダーで執筆', ar: 'اكتب في مجلد Markdown الخاص بك',
+  },
+  'Build the unsigned desktop app from source. There is no downloadable installer yet.': {
+    'es-MX': 'Compila la aplicación de escritorio sin firma desde el código fuente. Aún no hay un instalador descargable.',
+    tl: 'Buuin ang unsigned na desktop app mula sa source code. Wala pang nada-download na installer.',
+    ko: '소스 코드에서 서명되지 않은 데스크톱 앱을 빌드하세요. 아직 다운로드할 설치 프로그램은 없습니다.',
+    hi: 'सोर्स से बिना हस्ताक्षर वाला डेस्कटॉप ऐप बनाएँ। अभी डाउनलोड करने योग्य इंस्टॉलर उपलब्ध नहीं है।',
+    'zh-CN': '从源代码构建未签名的桌面应用。目前尚无可下载安装程序。',
+    ja: 'ソースから署名されていないデスクトップアプリをビルドします。ダウンロード可能なインストーラーはまだありません。',
+    ar: 'أنشئ تطبيق سطح المكتب غير الموقّع من الشيفرة المصدرية. لا يتوفر مثبّت للتنزيل بعد.',
+  },
+  'View desktop setup': {
+    'es-MX': 'Ver instalación de escritorio', tl: 'Tingnan ang desktop setup', ko: '데스크톱 설치 안내',
+    hi: 'डेस्कटॉप सेटअप देखें', 'zh-CN': '查看桌面版设置', ja: 'デスクトップのセットアップを見る', ar: 'عرض إعداد سطح المكتب',
+  },
   'Interface language': {
     'es-MX': 'Idioma de la interfaz', tl: 'Wika ng interface', ko: '인터페이스 언어', hi: 'इंटरफ़ेस की भाषा',
     'zh-CN': '界面语言', ja: 'インターフェースの言語', ar: 'لغة الواجهة',

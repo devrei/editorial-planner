@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { Link } from 'react-router-dom'
+import { Link, useBlocker } from 'react-router-dom'
 import { categoryLabel, type EditorialDraft } from '../data'
+import { newDesktopDraft, renderMarkdown } from '../desktop'
 import {
   DEFAULT_TRANSLATION_LANGUAGE,
   loadOllamaSettings,
@@ -157,6 +158,7 @@ function ArticlePreviewContent({ draft }: { draft: EditorialDraft }) {
     },
   })
 
+  if (draft.desktop) return <div className="article-preview-body" dangerouslySetInnerHTML={{ __html: renderMarkdown(draft.desktop.markdown) }} />
   if (!editor) return <div className="editor-loading">{t('Preparing article preview…')}</div>
 
   return <EditorContent className="article-preview-body" editor={editor} />
@@ -188,6 +190,9 @@ export default function ReviewPage() {
   const [message, setMessage] = useState(t('Loading your local drafts…'))
   const [draftLoadError, setDraftLoadError] = useState('')
   const [error, setError] = useState('')
+  const [newTitle, setNewTitle] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [reloading, setReloading] = useState(false)
   const [ollamaSettings] = useState(loadOllamaSettings)
   const [publishingSettings] = useState(loadPublishingSettings)
   const translationAbortRef = useRef<AbortController | null>(null)
@@ -197,6 +202,23 @@ export default function ReviewPage() {
   const hasUnsavedChanges = Boolean(
     selectedRecord && selectedDraft && JSON.stringify(selectedRecord) !== JSON.stringify(selectedDraft),
   )
+  const blocker = useBlocker(Boolean(window.editorialDesktop && hasUnsavedChanges))
+
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return
+    if (window.confirm(t('Discard your unsaved changes and leave this page?'))) blocker.proceed()
+    else blocker.reset()
+  }, [blocker, t])
+
+  useEffect(() => {
+    if (!window.editorialDesktop || !hasUnsavedChanges) return
+    function warnBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warnBeforeUnload)
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload)
+  }, [hasUnsavedChanges])
 
   useEffect(() => {
     if (!showArticlePreview) return
@@ -256,6 +278,48 @@ export default function ReviewPage() {
     setError('')
   }
 
+  async function createDraft() {
+    if (creating) return
+    if (hasUnsavedChanges && !window.confirm(t('Discard your unsaved changes and create another draft?'))) return
+    setCreating(true)
+    setError('')
+    try {
+      const saved = await saveDraft(newDesktopDraft(newTitle))
+      setDrafts((current) => [...current, saved])
+      setSelectedId(saved.id)
+      setWorkingDraft(saved)
+      setNewTitle('')
+      setMessage(t('Article created in your folder.'))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason))
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  async function reloadDrafts() {
+    if (reloading) return
+    if (hasUnsavedChanges && !window.confirm(t('Discard your unsaved changes and reload the articles folder?'))) return
+    setReloading(true)
+    try {
+      const items = await getDrafts()
+      const selected = items.find((item) => item.id === selectedId) ?? items[0] ?? null
+      translationAbortRef.current?.abort()
+      setTranslation(null)
+      setTranslationError('')
+      setDrafts(items)
+      setSelectedId(selected?.id ?? '')
+      setWorkingDraft(selected)
+      setDraftLoadError('')
+      setError('')
+      setMessage(t('Articles reloaded from your folder.'))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason))
+    } finally {
+      setReloading(false)
+    }
+  }
+
   async function translateSelectedDraft() {
     if (!selectedDraft) return
     translationAbortRef.current?.abort()
@@ -301,11 +365,11 @@ export default function ReviewPage() {
       setError(t('Use a lowercase URL slug with words separated by hyphens.'))
       return
     }
-    if (!metaDescription) {
+    if (!metaDescription && !updated.desktop) {
       setError(t('Add a meta description or social share description before saving.'))
       return
     }
-    if (countArticleBodyCharacters(updated.body) > INPUT_LIMITS.articleBody) {
+    if (!updated.desktop && countArticleBodyCharacters(updated.body) > INPUT_LIMITS.articleBody) {
       setError(t('Article body exceeds the {count}-character limit.', { count: INPUT_LIMITS.articleBody }))
       return
     }
@@ -331,13 +395,13 @@ export default function ReviewPage() {
       return
     }
     try {
-      await saveDraft(normalized)
-      setDrafts((current) => current.map((draft) => draft.id === normalized.id ? normalized : draft))
-      setWorkingDraft(normalized)
-      setMessage(t('Saved in this browser.'))
+      const saved = await saveDraft(normalized)
+      setDrafts((current) => current.map((draft) => draft.id === normalized.id ? saved : draft))
+      setWorkingDraft(saved)
+      setMessage(t(updated.desktop ? 'Saved to your articles folder.' : 'Saved in this browser.'))
       setError('')
-    } catch {
-      setError(t('The draft could not be saved to browser storage.'))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason))
     }
   }
 
@@ -349,10 +413,12 @@ export default function ReviewPage() {
       const clipboard = navigator.clipboard
       if (!clipboard) throw new Error(t('Clipboard access is unavailable in this browser context.'))
       const body = getSafeArticleContent(selectedDraft.body)
-      const plainText = [selectedDraft.title, selectedDraft.summary, body.text.trim()]
+      const plainText = (selectedDraft.desktop ? [body.text.trim()] : [selectedDraft.title, selectedDraft.summary, body.text.trim()])
         .filter(Boolean)
         .join('\n\n')
-      const html = `<article><h1>${escapeHtml(selectedDraft.title)}</h1><p>${escapeHtml(selectedDraft.summary)}</p>${body.html}</article>`
+      const html = selectedDraft.desktop
+        ? `<article>${body.html}</article>`
+        : `<article><h1>${escapeHtml(selectedDraft.title)}</h1><p>${escapeHtml(selectedDraft.summary)}</p>${body.html}</article>`
       if (clipboard.write && typeof ClipboardItem !== 'undefined') {
         await clipboard.write([new ClipboardItem({
           'text/html': new Blob([html], { type: 'text/html' }),
@@ -385,10 +451,20 @@ export default function ReviewPage() {
     <div className="demo-page">
       <ToolHeader title={t('Review drafts')} copy={t('Inspect and edit a draft, check its search preview, then save it locally before deciding what happens next.')} />
       {error && <p className="error-banner" role="alert">{t(error)}</p>}
-      {draftLoadError && <p className="error-banner" role="alert">{t('Could not open the local draft library. Check that this browser allows site storage. {detail}', { detail: draftLoadError })}</p>}
+      {draftLoadError && <p className="error-banner" role="alert">{window.editorialDesktop ? `Could not open the articles folder. ${draftLoadError}` : t('Could not open the local draft library. Check that this browser allows site storage. {detail}', { detail: draftLoadError })}</p>}
       <div className="review-layout">
         <aside className="draft-sidebar">
           <div className="sidebar-heading"><h2>{t('Draft batch')}</h2><span>{t('{count} drafts', { count: drafts.length })}</span></div>
+          {window.editorialDesktop && (
+            <form onSubmit={(event) => { event.preventDefault(); void createDraft() }}>
+              <label className="metadata-field">
+                <span>{t('New article title')}</span>
+                <input maxLength={INPUT_LIMITS.articleTitle} onChange={(event) => setNewTitle(event.target.value)} value={newTitle} />
+              </label>
+              <button className="button button-quiet" disabled={creating || !newTitle.trim()} type="submit">{t('Create article')}</button>
+              <button className="button button-quiet" disabled={reloading} onClick={() => void reloadDrafts()} type="button">{t('Reload articles')}</button>
+            </form>
+          )}
           {drafts.map((draft) => (
             <button
               className={`draft-picker${selectedDraft?.id === draft.id ? ' selected' : ''}`}
@@ -464,7 +540,7 @@ export default function ReviewPage() {
               )}
               <p className="translation-note">{t('Preview only. No external URL is opened, checked, or published.')}</p>
             </section>
-            <section className="score-panel" aria-label={t('Editorial fit score')}>
+            {selectedDraft.scoreOrigin !== 'none' && <section className="score-panel" aria-label={t('Editorial fit score')}>
               <div className="score-heading">
                 <div><p className="eyebrow">{t('EDITORIAL FIT')}</p><h3>{t('Signals to inspect')}</h3></div>
                 <span>{t(selectedDraft.scoreOrigin === 'ollama' ? 'Ollama estimate · not a verdict' : 'Illustrative sample scores')}</span>
@@ -476,7 +552,7 @@ export default function ReviewPage() {
                 <Score label={t('Sources')} score={selectedDraft.score.sourcing} />
               </div>
               <p className="score-footnote">{selectedDraft.scoreOrigin === 'ollama' ? `${selectedDraft.scoreRationale} ${t('Scores are model estimates, not verified evidence or audience predictions.')}` : t('Sample values—not model output or a prediction of audience response.')}</p>
-            </section>
+            </section>}
             <div className="draft-extras">
               <div><span>{t('Featured image idea')}</span><p>{selectedDraft.featuredImage}</p></div>
               <div><span>{t('Suggested tags')}</span><p>{selectedDraft.tags.join(' · ') || t('No tags suggested')}</p></div>
@@ -531,7 +607,22 @@ export default function ReviewPage() {
                 </div>
               )}
             </section>
-            <DraftEditor
+            {selectedDraft.desktop ? (
+              <label className="metadata-field">
+                <span>{t('Markdown article')} · {selectedDraft.desktop.name}</span>
+                <textarea
+                  aria-label={t('Markdown article')}
+                  className="desktop-markdown-editor"
+                  onChange={(event) => changeWorkingDraft({
+                    body: renderMarkdown(event.target.value),
+                    desktop: { ...selectedDraft.desktop!, markdown: event.target.value },
+                  })}
+                  rows={24}
+                  spellCheck
+                  value={selectedDraft.desktop.markdown}
+                />
+              </label>
+            ) : <><DraftEditor
               key={selectedDraft.id}
               draft={selectedDraft}
               onChange={(body) => changeWorkingDraft({ body })}
@@ -547,6 +638,7 @@ export default function ReviewPage() {
             {bodyCharacterCount > INPUT_LIMITS.articleBody
               ? <p className="error-banner" role="alert">{t('Article body exceeds the {count}-character limit.', { count: INPUT_LIMITS.articleBody })}</p>
               : bodyLimitMessage && <p className="error-banner" role="alert">{t('Article body is limited to {count} characters; extra input was not added.', { count: INPUT_LIMITS.articleBody })}</p>}
+            </>}
             <div className="review-actions">
               <span className="status-message" role="status">{hasUnsavedChanges ? t('Unsaved changes') : t(message)}</span>
               <div className="button-row">
@@ -561,7 +653,7 @@ export default function ReviewPage() {
       </div>
       {showArticlePreview && selectedDraft && (
         <div className="article-preview-overlay">
-          <section aria-labelledby="article-preview-title" aria-modal="true" className="article-preview-dialog" role="dialog">
+          <section aria-label={selectedDraft.desktop ? selectedDraft.title : undefined} aria-labelledby={selectedDraft.desktop ? undefined : 'article-preview-title'} aria-modal="true" className="article-preview-dialog" role="dialog">
             <div className="article-preview-actions">
               <p className="eyebrow">{t('RENDERED ARTICLE · HTML PREVIEW')}</p>
               <div className="button-row">
@@ -574,9 +666,11 @@ export default function ReviewPage() {
             </div>
             {copyMessage && <p className="article-preview-copy-status" role="status">{t(copyMessage)}</p>}
             <article className="article-preview-sheet">
-              <p className="eyebrow">{categoryLabel(selectedDraft.category)}</p>
-              <h1 id="article-preview-title">{selectedDraft.title}</h1>
-              <p className="article-preview-summary">{selectedDraft.summary}</p>
+              {!selectedDraft.desktop && <>
+                <p className="eyebrow">{categoryLabel(selectedDraft.category)}</p>
+                <h1 id="article-preview-title">{selectedDraft.title}</h1>
+                <p className="article-preview-summary">{selectedDraft.summary}</p>
+              </>}
               <ArticlePreviewContent draft={selectedDraft} />
             </article>
             <p className="article-preview-print-note">{t('To create a PDF, choose “Save as PDF” in your browser’s print dialog.')}</p>

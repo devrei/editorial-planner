@@ -1,0 +1,66 @@
+/* Print-only article preview */
+@media print {
+  @page {
+    margin: 22mm 18mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .article-preview-overlay,
+  .article-preview-overlay * {
+    visibility: visible !important;
+  }
+
+  .article-preview-overlay {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+
+  .article-preview-dialog {
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: white !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .article-preview-actions,
+  .article-preview-print-note,
+  .article-preview-copy-status {
+    display: none !important;
+  }
+
+  .article-preview-sheet {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .article-preview-body .ProseMirror {
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .article-preview-body h2,
+  .article-preview-body p {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

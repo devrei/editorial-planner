@@ -1,6 +1,7 @@
 import { categoryLabel, type CategoryId, type EditorialDraft } from './data'
 import type { BrandProfile } from './brand'
 import { assertMaxLength, countArticleBodyCharacters, INPUT_LIMITS } from './limits'
+import { ollamaFetch } from './desktop'
 
 export const DEFAULT_OLLAMA_URL = 'http://localhost:11434'
 export const DEFAULT_OLLAMA_MODEL = 'gpt-oss:20b'
@@ -187,12 +188,12 @@ export async function listOllamaModels(baseUrl: string, signal?: AbortSignal): P
   const origin = normalizeOllamaUrl(baseUrl)
   let response: Response
   try {
-    response = await fetch(`${origin}/api/tags`, { signal })
+    response = await ollamaFetch(`${origin}/api/tags`, { signal })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new Error(
-      'Could not reach Ollama. Start Ollama and allow this app origin with OLLAMA_ORIGINS, then try again.',
-    )
+    throw new Error(window.editorialDesktop
+      ? 'Could not reach Ollama. Start Ollama and try again.'
+      : 'Could not reach Ollama. Start Ollama and allow this app origin with OLLAMA_ORIGINS, then try again.')
   }
   const payload: unknown = await response.json().catch(() => null)
   if (!response.ok) {
@@ -378,7 +379,7 @@ export async function generateArticleDraft(input: DraftGenerationInput): Promise
 
   let response: Response
   try {
-    response = await fetch(`${baseUrl}/api/chat`, {
+    response = await ollamaFetch(`${baseUrl}/api/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: input.signal,
@@ -395,7 +396,9 @@ export async function generateArticleDraft(input: DraftGenerationInput): Promise
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new Error('The local model request failed. Check Ollama and its OLLAMA_ORIGINS setting.')
+    throw new Error(window.editorialDesktop
+      ? 'The local model request failed. Check Ollama and try again.'
+      : 'The local model request failed. Check Ollama and its OLLAMA_ORIGINS setting.')
   }
 
   const payload: unknown = await response.json().catch(() => null)
@@ -466,7 +469,7 @@ export async function translateArticleForPreview(input: DraftTranslationInput): 
 
   let response: Response
   try {
-    response = await fetch(`${baseUrl}/api/chat`, {
+    response = await ollamaFetch(`${baseUrl}/api/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: input.signal,
@@ -483,7 +486,9 @@ export async function translateArticleForPreview(input: DraftTranslationInput): 
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new Error('The local translation request failed. Check Ollama and its OLLAMA_ORIGINS setting.')
+    throw new Error(window.editorialDesktop
+      ? 'The local translation request failed. Check Ollama and try again.'
+      : 'The local translation request failed. Check Ollama and its OLLAMA_ORIGINS setting.')
   }
 
   const payload: unknown = await response.json().catch(() => null)

@@ -12,7 +12,7 @@ export interface EditorialDraft {
   id: string
   title: string
   slug: string
-  category: CategoryId
+  category: CategoryId | 'uncategorized'
   summary: string
   socialDescription: string
   seoTitle?: string
@@ -24,7 +24,7 @@ export interface EditorialDraft {
   tags: string[]
   status: EditorialStatus
   scheduledAt?: string
-  scoreOrigin: 'sample' | 'ollama'
+  scoreOrigin: 'sample' | 'ollama' | 'none'
   researchNotes: string[]
   claimsToVerify: string[]
   scoreRationale: string
@@ -33,6 +33,12 @@ export interface EditorialDraft {
     distinction: number
     voiceFit: number
     sourcing: number
+  }
+  desktop?: {
+    name: string
+    revision: string | null
+    metadataRevision: string | null
+    markdown: string
   }
 }
 
@@ -144,6 +150,6 @@ export const demoDrafts: EditorialDraft[] = [
   },
 ]
 
-export function categoryLabel(id: CategoryId): string {
-  return categories.find((category) => category.id === id)?.label ?? id
+export function categoryLabel(id: EditorialDraft['category']): string {
+  return categories.find((category) => category.id === id)?.label ?? 'Uncategorized'
 }

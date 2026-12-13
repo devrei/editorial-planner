@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from '../localization'
 import { PreferenceControls, Wordmark } from './PreferenceControls'
@@ -16,6 +17,20 @@ function linkClass({ isActive }: { isActive: boolean }) {
 // The tool: a persistent sidebar with the workflow steps, and a wide work area.
 export function WorkspaceLayout() {
   const { t } = useTranslation()
+  const [folder, setFolder] = useState('')
+  const [folderError, setFolderError] = useState('')
+  useEffect(() => {
+    window.editorialDesktop?.getFolder().then((value) => setFolder(value ?? '')).catch((reason: unknown) => setFolderError(reason instanceof Error ? reason.message : String(reason)))
+  }, [])
+  async function changeFolder() {
+    if (!window.confirm('Changing folders reloads the planner. Unsaved changes will be lost. Continue?')) return
+    try {
+      const selected = await window.editorialDesktop?.chooseFolder()
+      if (selected) window.dispatchEvent(new CustomEvent('editorial-folder-changed', { detail: selected }))
+    } catch (reason) {
+      setFolderError(reason instanceof Error ? reason.message : String(reason))
+    }
+  }
   return (
     <div className="app-shell workspace-shell">
       <aside className="workspace-sidebar">
@@ -38,7 +53,13 @@ export function WorkspaceLayout() {
         </nav>
         <div className="workspace-sidebar-footer">
           <div className="workspace-preferences"><PreferenceControls /></div>
-          <span className="local-badge"><span aria-hidden="true" /> {t('Local-first demo')}</span>
+          {window.editorialDesktop ? (
+            <>
+              <span className="local-badge" title={folder}><span aria-hidden="true" /> {t('Local articles folder')}</span>
+              <button className="workspace-about" onClick={() => void changeFolder()} type="button">{t('Change folder')}</button>
+              {folderError && <p role="alert">{folderError}</p>}
+            </>
+          ) : <span className="local-badge"><span aria-hidden="true" /> {t('Local-first demo')}</span>}
           <Link className="workspace-about" to="/">{t('← About this project')}</Link>
         </div>
       </aside>

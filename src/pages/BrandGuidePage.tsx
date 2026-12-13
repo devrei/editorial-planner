@@ -27,7 +27,7 @@ export function BrandGuidePage() {
   function saveProfile() {
     try {
       saveBrandProfile(profile)
-      setMessage(t('Writing guide saved in this browser.'))
+      setMessage(t(window.editorialDesktop ? 'Writing guide saved on this computer.' : 'Writing guide saved in this browser.'))
     } catch (reason) {
       setMessage(t(reason instanceof Error ? reason.message : String(reason)))
     }
@@ -104,7 +104,7 @@ export function BrandGuidePage() {
           </div>
         </div>
       </section>
-      <p className="privacy-note"><span aria-hidden="true">●</span> {t('This demo saves the guide in this browser only.')}</p>
+      <p className="privacy-note"><span aria-hidden="true">●</span> {t(window.editorialDesktop ? 'The guide is saved on this computer only.' : 'This demo saves the guide in this browser only.')}</p>
     </div>
   )
 }

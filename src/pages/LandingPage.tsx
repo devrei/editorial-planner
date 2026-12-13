@@ -59,6 +59,15 @@ export function LandingPage() {
         </div>
       </section>
 
+      <section className="workflow-section" aria-labelledby="desktop-setup-title">
+        <div className="section-heading">
+          <p className="eyebrow">{t('MACOS DESKTOP')}</p>
+          <h2 id="desktop-setup-title">{t('Write in your own Markdown folder')}</h2>
+        </div>
+        <p className="translation-note">{t('Build the unsigned desktop app from source. There is no downloadable installer yet.')}</p>
+        <a className="button button-quiet" href="https://github.com/devrei/editorial-planner#macos-desktop-version" rel="noopener noreferrer" target="_blank">{t('View desktop setup')}</a>
+      </section>
+
       <section className="principles-section" id="limits">
         <div>
           <h2>{t('What it doesn’t do')}</h2>

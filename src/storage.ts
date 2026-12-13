@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import { demoDrafts, type EditorialDraft } from './data'
 import { assertMaxLength, countArticleBodyCharacters, INPUT_LIMITS } from './limits'
+import { listDesktopDrafts, saveDesktopDraft } from './desktop'
 
 interface StoredDraft extends EditorialDraft {
   updatedAt: string
@@ -42,6 +43,9 @@ class EditorialDatabase extends Dexie {
 const database = new EditorialDatabase()
 
 export async function getDrafts(): Promise<StoredDraft[]> {
+  if (window.editorialDesktop) {
+    return (await listDesktopDrafts()).map((draft) => ({ ...draft, updatedAt: '' }))
+  }
   return database.transaction('rw', database.drafts, async () => {
     const saved = await database.drafts.toArray()
     if (saved.length > 0) return saved
@@ -55,7 +59,8 @@ export async function getDrafts(): Promise<StoredDraft[]> {
   })
 }
 
-export async function saveDraft(draft: EditorialDraft): Promise<void> {
+export async function saveDraft(draft: EditorialDraft): Promise<EditorialDraft> {
+  if (window.editorialDesktop) return saveDesktopDraft(draft)
   const bodyLength = countArticleBodyCharacters(draft.body)
   if (bodyLength > INPUT_LIMITS.articleBody) {
     throw new Error(`Article body cannot exceed ${INPUT_LIMITS.articleBody} characters.`)
@@ -71,4 +76,5 @@ export async function saveDraft(draft: EditorialDraft): Promise<void> {
     ...draft,
     updatedAt: new Date().toISOString(),
   })
+  return draft
 }

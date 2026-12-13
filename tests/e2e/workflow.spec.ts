@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test'
 
+test('explains how to set up the macOS desktop app', async ({ page }) => {
+  await page.goto('/#/')
+  await expect(page.getByText('Build the unsigned desktop app from source. There is no downloadable installer yet.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'View desktop setup' })).toHaveAttribute(
+    'href',
+    'https://github.com/devrei/editorial-planner#macos-desktop-version',
+  )
+})
+
 test('edits, saves, approves, and schedules a draft across reloads', async ({ page }) => {
   const title = 'A saved editorial draft'
   await page.goto('/#/app/review')

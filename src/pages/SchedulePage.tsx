@@ -45,8 +45,8 @@ export function SchedulePage() {
     let active = true
     getDrafts().then((items) => {
       if (active) setDrafts(items)
-    }).catch(() => {
-      if (active) setMessage(t('Could not load the local schedule.'))
+    }).catch((reason: unknown) => {
+      if (active) setMessage(`${t('Could not load the local schedule.')} ${reason instanceof Error ? reason.message : String(reason)}`)
     })
     return () => { active = false }
   }, [t])
@@ -67,15 +67,15 @@ export function SchedulePage() {
         return
       }
       const published = { ...nextDraft, status: 'published' as EditorialStatus }
-      const nextDrafts = draftsRef.current.map((draft) => draft.id === published.id ? published : draft)
       try {
-        await saveDraft(published)
+        const saved = await saveDraft(published)
+        const nextDrafts = draftsRef.current.map((draft) => draft.id === published.id ? saved : draft)
         draftsRef.current = nextDrafts
         setDrafts(nextDrafts)
         setMessage(t('Demo published: “{title}”', { title: published.title }))
-      } catch {
+      } catch (reason) {
         setRunning(false)
-        setMessage(t('The published status could not be saved locally; the post remains scheduled.'))
+        setMessage(`${t('The published status could not be saved locally; the post remains scheduled.')} ${reason instanceof Error ? reason.message : String(reason)}`)
       } finally {
         publishing = false
       }
@@ -101,27 +101,27 @@ export function SchedulePage() {
     }
     const scheduled = { ...draft, status: 'scheduled' as const, scheduledAt: dateValue }
     try {
-      await saveDraft(scheduled)
-      const nextDrafts = draftsRef.current.map((current) => current.id === draft.id ? scheduled : current)
+      const saved = await saveDraft(scheduled)
+      const nextDrafts = draftsRef.current.map((current) => current.id === draft.id ? saved : current)
       draftsRef.current = nextDrafts
       setDrafts(nextDrafts)
       const formattedDate = date.toLocaleDateString(localeTag, { weekday: 'long', month: 'short', day: 'numeric' })
       setMessage(t('Scheduled “{title}” for {date}.', { title: draft.title, date: formattedDate }))
-    } catch {
-      setMessage(t('The schedule could not be saved in this browser.'))
+    } catch (reason) {
+      setMessage(`${t('The schedule could not be saved.')} ${reason instanceof Error ? reason.message : String(reason)}`)
     }
   }
 
   async function removeSchedule(draft: EditorialDraft) {
     const approved = { ...draft, status: 'approved' as const, scheduledAt: undefined }
     try {
-      await saveDraft(approved)
-      const nextDrafts = draftsRef.current.map((current) => current.id === draft.id ? approved : current)
+      const saved = await saveDraft(approved)
+      const nextDrafts = draftsRef.current.map((current) => current.id === draft.id ? saved : current)
       draftsRef.current = nextDrafts
       setDrafts(nextDrafts)
       setMessage(t('Removed the date for “{title}”. It is back in the approved queue.', { title: draft.title }))
-    } catch {
-      setMessage(t('The schedule could not be changed in this browser.'))
+    } catch (reason) {
+      setMessage(`${t('The schedule could not be changed.')} ${reason instanceof Error ? reason.message : String(reason)}`)
     }
   }
 

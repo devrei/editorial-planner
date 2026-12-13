@@ -3,7 +3,8 @@
 Draft and review articles with a local LLM. Write a short style guide,
 generate up to 50 drafts with a model running on your computer through Ollama,
 then edit, approve, and schedule them. Drafts stay in the browser (IndexedDB);
-scheduling is simulated and nothing is published or emailed.
+scheduling is simulated and nothing is published or emailed. A macOS desktop
+version can instead work with standalone Markdown files in a folder you choose.
 
 ![Review screen showing an editable article draft](./src/assets/planner-review-light.webp)
 
@@ -42,6 +43,56 @@ For the translation preview, install TranslateGemma separately:
 ollama pull translategemma:27b
 ```
 
+## macOS desktop version
+
+There is no downloadable installer or published app bundle yet. To run the
+desktop app, build it from source on macOS. You need Git, npm, and Node.js
+24.15 or later in the 24.x line (or 26+). Ollama is optional for manually
+creating and editing articles; generation and translation need Ollama and a
+local model.
+
+```sh
+git clone https://github.com/devrei/editorial-planner.git
+cd editorial-planner
+npm ci
+npm run desktop
+```
+
+To build a standalone local app bundle instead, run:
+
+```sh
+npm run desktop:package
+```
+
+Find `Editorial Planner.app` inside `release/mac-arm64/` on Apple silicon or
+`release/mac/` on Intel. You can move the app to Applications. This bundle is
+unsigned and not notarized, so macOS may warn about it or prevent it from
+opening. Known advisories affect development and packaging dependencies; run
+`npm audit` to review them before building.
+
+On first launch, choose an articles folder; use **Change folder** in the
+sidebar to select another. The desktop library starts fresh and does not import browser drafts.
+Existing UTF-8 `.md` files directly inside the selected folder appear in Review.
+The desktop Markdown editor has no 2,000-character article-body limit. Create
+an article from Review without needing Ollama.
+
+Article files contain only the Markdown you write, with no added front matter.
+Planner fields (including status and scheduling) are stored as readable Markdown
+in a separate `.editorial-planner/` folder beside them. Keep that folder with
+your articles if you want to retain planner metadata; renaming an article outside
+the app currently breaks its metadata association. Editing the planner title
+does not rename the file or change its Markdown heading. Nested directories,
+symlinked articles, non-UTF-8 files, and images in the preview are not supported.
+
+The app checks for external article and metadata changes before saving and
+refuses ordinary conflicting saves; reload the library to see external changes.
+Keep backups: the article and its sidecar are separate files, so saving both is
+not a single atomic operation. If a partial save fails, the app reports it.
+Brand, model, and site settings remain in the desktop app's local storage.
+Scheduling remains a simulation and does not publish. Ollama requests still go
+only to the configured local server; unlike the browser, the desktop app does
+not require an `OLLAMA_ORIGINS` exception.
+
 ## Configure Ollama
 
 Open **Settings** to set the Ollama address and choose separate models for article
@@ -61,7 +112,8 @@ to the Ollama server on your own computer.
 On the **Generate** screen, select **Connect** to verify the configured
 generation model before creating drafts.
 
-Generation runs one draft at a time and saves each completed draft to IndexedDB,
+Generation runs one draft at a time and saves each completed draft to IndexedDB
+(or the selected folder in the desktop app),
 so you can stop a long batch without losing completed work. Models do not browse
 for sources: research notes are items to verify, not citations.
 
@@ -90,8 +142,8 @@ The tool screens (under `#/app`):
 - **Generate** — choose a topic mix across four categories, up to 50 drafts.
 - **Review drafts** — edit article details and body, inspect the SEO preview,
   preview the rendered article, copy formatted content, and print or save it as a PDF from the browser.
-  Article bodies are limited to 2,000 characters; other text inputs and local
-  settings enforce field-specific limits.
+  Browser article bodies are limited to 2,000 characters; other text inputs and
+  local settings enforce field-specific limits.
   Save changes locally and approve or decline drafts; unsaved edits are protected
   when switching drafts. Compare an English draft with a local TranslateGemma
   translation preview; previews are not saved. Model scores are editorial estimates, not predictions.
@@ -107,7 +159,7 @@ The portfolio pages:
 - **Technology** — documents the React, TypeScript, Vite, React Router, Tiptap,
   Dexie, and CSS stack, plus the default Ollama models.
 
-The project includes five bundled demo drafts, not an imported article corpus.
+The browser version includes five bundled demo drafts, not an imported article corpus.
 One is an Ollama-generated sample with unverified claims explicitly flagged for
 review. Sample scores are illustrative; generated scores are labeled as model
 estimates.
@@ -124,8 +176,9 @@ estimates.
 - `src/brand.ts`, `src/ollama.ts`, `src/publishing.ts`, and `src/storage.ts`
   isolate browser settings, model workflows, URL previews, and draft persistence.
 - `src/localization.tsx` owns language preferences and the UI translation
-  catalog; `src/App.css` has section comments for screen, responsive, theme,
-  and print styles.
+  catalog. `src/index.css` defines global styles and theme variables;
+  `src/App.css` imports the feature, responsive, theme, and print styles in
+  `src/styles/` in cascade order. Preserve that import order when editing them.
 
 ## Development checks
 
@@ -133,6 +186,8 @@ estimates.
 npm run typecheck
 npm run lint
 npm run test
+npm run test:desktop
+npm run test:desktop:ui
 npm run build
 npx playwright install chromium
 npm run test:e2e
@@ -140,8 +195,22 @@ npm run test:e2e
 
 The unit tests cover browser storage migrations, input validation, and mocked
 Ollama responses. The Chromium test exercises editing, saving, approval, and
-scheduling without a running model. GitHub Actions runs these checks on pushes
-and pull requests. On Linux, use `npx playwright install --with-deps chromium`
+scheduling without a running model. Desktop tests cover Markdown storage and an
+Electron smoke test. GitHub Actions also starts Ollama, downloads a small test
+model, and checks desktop model discovery and a synthetic chat request. The
+Linux CI test disables Electron's sandbox only in the isolated test runner.
+
+To run the real Ollama check locally, start Ollama and install a model first:
+
+```sh
+npm run build
+OLLAMA_TEST_MODEL=gpt-oss:20b npm run test:desktop:ollama
+```
+
+Set `OLLAMA_TEST_MODEL` to any installed model; the test loads it and may use
+significant memory. Set `OLLAMA_TEST_URL` to a different local Ollama origin if
+needed. The request contains only a synthetic greeting, not article content.
+On Linux, use `npx playwright install --with-deps chromium`
 if browser system dependencies are missing.
 
 Routes use hash navigation so the static build can be hosted on a project site.

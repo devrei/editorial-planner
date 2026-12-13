@@ -1,0 +1,372 @@
+/* Dark-theme overrides */
+html[data-theme='dark'] .app-shell {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+html[data-theme='dark'] .app-shell :is(h1, h2, h3, h4, h5, p, span, label, li, small, strong, summary, button, a, code) {
+  color: var(--ink);
+}
+
+html[data-theme='dark'] .app-shell :is(
+  .wordmark-light,
+  .nav-link,
+  .site-footer,
+  .landing-lede,
+  .principles-section > p,
+  .intro-copy,
+  .field-hint,
+  .privacy-note,
+  .simulation-note,
+  .ollama-help,
+  .sidebar-heading span,
+  .metadata-field small,
+  .score-heading > span,
+  .score-footnote,
+  .draft-extras p,
+  .draft-extras ul,
+  .translation-heading > span,
+  .translation-note,
+  .translation-column p:not(.eyebrow),
+  .article-preview-summary,
+  .article-preview-print-note,
+  .week-day-heading span,
+  .schedule-copy p,
+  .empty-panel
+) {
+  color: var(--muted);
+}
+
+html[data-theme='dark'] .app-shell :is(
+  .local-badge,
+  .status-message,
+  .draft-category,
+  .draft-context span,
+  .draft-extras span,
+  .translation-language span,
+  .schedule-copy > span,
+  .schedule-edit-controls label > span,
+  .score-label strong,
+  .generation-progress a,
+  .seo-preview-panel .score-heading > a,
+  .search-result-url,
+  .schedule-date
+) {
+  color: var(--forest);
+}
+
+html[data-theme='dark'] .app-shell :is(
+  .workflow-card,
+  .wizard-steps,
+  .wizard-step span,
+  .wizard-actions,
+  .button-quiet,
+  .generation-progress,
+  .advanced-settings,
+  .ollama-help code,
+  .draft-picker.selected,
+  .status-pill,
+  .draft-metadata-editor,
+  .seo-preview-panel,
+  .draft-context > div,
+  .score-panel,
+  .score-track,
+  .draft-extras > div,
+  .translation-panel,
+  .translation-column,
+  .editor-toolbar,
+  .article-preview-dialog,
+  .article-preview-actions,
+  .article-preview-print-note,
+  .article-preview-copy-status,
+  .week-heading,
+  .week-day-heading,
+  .schedule-item,
+  .schedule-date,
+  .schedule-tags span
+) {
+  background: var(--surface-soft);
+  border-color: var(--line);
+}
+
+html[data-theme='dark'] .site-header,
+html[data-theme='dark'] .site-footer,
+html[data-theme='dark'] .workflow-grid,
+html[data-theme='dark'] .workflow-card + .workflow-card,
+html[data-theme='dark'] .category-counts,
+html[data-theme='dark'] .category-count,
+html[data-theme='dark'] .week-day + .week-day,
+html[data-theme='dark'] .draft-editor,
+html[data-theme='dark'] .translation-panel {
+  border-color: var(--line);
+}
+
+html[data-theme='dark'] .wordmark-mark,
+html[data-theme='dark'] .button-primary,
+html[data-theme='dark'] .batch-counter.full,
+html[data-theme='dark'] .status-published,
+html[data-theme='dark'] .wizard-step.current span,
+html[data-theme='dark'] .wizard-step.complete span {
+  color: #fff;
+  background: var(--forest-strong);
+  border-color: var(--forest-strong);
+}
+
+html[data-theme='dark'] .button-primary:hover:not(:disabled) {
+  background: #527458;
+}
+
+html[data-theme='dark'] .prompt-preview {
+  color: #e8eee7;
+  background: var(--forest-strong);
+}
+
+html[data-theme='dark'] .prompt-preview :is(.eyebrow, h2, ul, .prompt-note) {
+  color: #e8eee7;
+}
+
+html[data-theme='dark'] .prompt-preview .eyebrow {
+  color: #c5d5c6;
+}
+
+html[data-theme='dark'] .prompt-note {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme='dark'] .nav-link:hover,
+html[data-theme='dark'] .nav-link.active {
+  color: var(--forest);
+  background: var(--sage-light);
+}
+
+html[data-theme='dark'] .theme-toggle,
+html[data-theme='dark'] .button-quiet {
+  color: var(--ink);
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+
+html[data-theme='dark'] .theme-toggle > span {
+  color: var(--clay);
+}
+
+html[data-theme='dark'] .theme-feedback {
+  color: var(--error-text);
+}
+
+html[data-theme='dark'] .app-shell :is(textarea, input, select) {
+  color: var(--ink);
+  background: var(--surface-inset);
+  border-color: var(--border-control);
+}
+
+html[data-theme='dark'] .app-shell :is(textarea, input, select)::placeholder {
+  color: var(--text-subtle);
+}
+
+html[data-theme='dark'] .app-shell :is(input, textarea, select):focus {
+  outline-color: var(--focus-ring);
+  border-color: var(--forest);
+}
+
+html[data-theme='dark'] .field-label,
+html[data-theme='dark'] .model-field > span,
+html[data-theme='dark'] .metadata-field > span {
+  color: var(--text-soft);
+}
+
+html[data-theme='dark'] .category-count strong,
+html[data-theme='dark'] .draft-picker strong,
+html[data-theme='dark'] .score-heading h3,
+html[data-theme='dark'] .translation-heading h3,
+html[data-theme='dark'] .translation-column h5,
+html[data-theme='dark'] .schedule-section > h2,
+html[data-theme='dark'] .schedule-copy h3,
+html[data-theme='dark'] .score-label {
+  color: var(--text-strong);
+}
+
+html[data-theme='dark'] .category-count small,
+html[data-theme='dark'] .connection-indicator,
+html[data-theme='dark'] .batch-counter small {
+  color: var(--muted);
+}
+
+html[data-theme='dark'] .connection-indicator.online,
+html[data-theme='dark'] .status-approved {
+  color: var(--success-text);
+}
+
+html[data-theme='dark'] .connection-indicator.online > span,
+html[data-theme='dark'] .progress-track span,
+html[data-theme='dark'] .score-track span {
+  background: var(--moss);
+}
+
+html[data-theme='dark'] .wizard-step,
+html[data-theme='dark'] .wizard-step span {
+  color: var(--muted);
+}
+
+html[data-theme='dark'] .wizard-step.current {
+  color: var(--forest);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .progress-track {
+  background: var(--line);
+}
+
+html[data-theme='dark'] .status-pill {
+  color: var(--text-soft);
+  background: var(--surface-inset);
+}
+
+html[data-theme='dark'] .status-approved {
+  color: var(--success-text);
+  background: var(--success-bg);
+}
+
+html[data-theme='dark'] .status-declined {
+  color: var(--error-text);
+  background: var(--error-bg);
+}
+
+html[data-theme='dark'] .status-scheduled {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+}
+
+html[data-theme='dark'] .notice-inline {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border-color: #665735;
+}
+
+html[data-theme='dark'] .error-banner {
+  color: var(--error-text);
+  background: var(--error-bg);
+  border-color: #70413d;
+}
+
+html[data-theme='dark'] .search-result-preview h4 {
+  color: var(--accent-link);
+}
+
+html[data-theme='dark'] .search-result-preview > p:last-child,
+html[data-theme='dark'] .draft-context p,
+html[data-theme='dark'] .draft-extras p,
+html[data-theme='dark'] .draft-extras ul,
+html[data-theme='dark'] .translation-column p:not(.eyebrow),
+html[data-theme='dark'] .translation-summary,
+html[data-theme='dark'] .rich-editor,
+html[data-theme='dark'] .rich-editor h2,
+html[data-theme='dark'] .article-preview-sheet h1,
+html[data-theme='dark'] .article-preview-body .ProseMirror,
+html[data-theme='dark'] .article-preview-body .ProseMirror h2 {
+  color: var(--text-soft);
+}
+
+html[data-theme='dark'] .translation-column h4 {
+  color: var(--ink);
+}
+
+html[data-theme='dark'] .editor-toolbar button {
+  color: var(--text-soft);
+}
+
+html[data-theme='dark'] .editor-toolbar button:hover,
+html[data-theme='dark'] .editor-toolbar button[aria-pressed='true'] {
+  background: var(--sage-light);
+}
+
+html[data-theme='dark'] .article-preview-actions,
+html[data-theme='dark'] .article-preview-dialog {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .article-preview-print-note {
+  color: var(--muted);
+}
+
+html[data-theme='dark'] .article-preview-copy-status {
+  color: var(--success-text);
+  background: var(--success-bg);
+}
+
+html[data-theme='dark'] .week-day-heading {
+  color: var(--text-soft);
+}
+
+html[data-theme='dark'] .schedule-date {
+  color: var(--forest);
+}
+
+html[data-theme='dark'] .schedule-tags span {
+  color: var(--text-soft);
+  background: var(--surface-inset);
+}
+
+html[data-theme='dark'] .site-header,
+html[data-theme='dark'] .site-footer {
+  border-color: var(--line);
+}
+
+/* Secondary accent: terracotta for labels and supporting panels.
+   Green stays for the brand, primary actions, navigation, and approved states.
+   `html[data-theme]` matches the specificity of the dark-theme overrides above. */
+html[data-theme] .app-shell .eyebrow {
+  color: var(--accent-text);
+}
+
+html[data-theme] .app-shell .eyebrow-dot {
+  background: var(--accent);
+}
+
+html[data-theme] .app-shell .landing-meta span {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+html[data-theme] .app-shell .principles-section {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+
+html[data-theme='dark'] .hero-shot {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme] .app-shell .batch-counter {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+html[data-theme] .app-shell .batch-counter.full {
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+html[data-theme] .app-shell .batch-counter small {
+  color: inherit;
+  opacity: 0.75;
+}
+
+html[data-theme] .app-shell .prompt-preview {
+  color: var(--ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+
+html[data-theme] .app-shell .prompt-preview :is(h2, ul) {
+  color: var(--ink);
+}
+
+html[data-theme] .app-shell .prompt-preview .prompt-note {
+  color: var(--text-soft);
+  background: var(--surface);
+  border-color: var(--accent-line);
+}

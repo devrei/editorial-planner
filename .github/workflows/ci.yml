@@ -20,3 +20,43 @@ jobs:
       - run: npm run test
       - run: npm run build
       - run: npm run test:e2e
+
+  desktop:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:desktop
+      - run: npm run test:desktop:ui
+
+  desktop-ollama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      ollama:
+        image: ollama/ollama:0.11.11
+        ports:
+          - 11434:11434
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install-deps chromium
+      - name: Download the small test model
+        run: |
+          curl --fail-with-body --retry 5 --retry-connrefused --retry-delay 2 \
+            --max-time 900 http://127.0.0.1:11434/api/pull \
+            -H 'Content-Type: application/json' \
+            -d '{"model":"qwen2.5:0.5b","stream":false}' | jq -e '.status == "success"'
+      - run: npm run build
+      - name: Test real Ollama from the desktop app
+        run: xvfb-run -a npm run test:desktop:ollama
+        env:
+          OLLAMA_TEST_MODEL: qwen2.5:0.5b

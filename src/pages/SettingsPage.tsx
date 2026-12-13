@@ -81,7 +81,7 @@ export function SettingsPage() {
       setTranslationModel(saved.translationModel)
       setSavedOllamaSettings(saved)
       setOllamaNeedsRepair(false)
-      setMessage(t('Model settings saved in this browser.'))
+      setMessage(t(window.editorialDesktop ? 'Model settings saved on this computer.' : 'Model settings saved in this browser.'))
     } catch (reason) {
       setError(t(reason instanceof Error ? reason.message : String(reason)))
     }
@@ -96,7 +96,7 @@ export function SettingsPage() {
       setUrlPattern(saved.urlPattern)
       setSavedPublishingSettings(saved)
       setPublishingNeedsRepair(false)
-      setPublishingMessage(t('Site preview settings saved in this browser.'))
+      setPublishingMessage(t(window.editorialDesktop ? 'Site preview settings saved on this computer.' : 'Site preview settings saved in this browser.'))
     } catch (reason) {
       setPublishingError(t(reason instanceof Error ? reason.message : String(reason)))
     }
@@ -104,7 +104,7 @@ export function SettingsPage() {
 
   return (
     <div className="demo-page">
-      <ToolHeader title={t('Settings')} copy={t('Choose local models and set the site details used for SEO previews. These preferences stay in this browser.')} />
+      <ToolHeader title={t('Settings')} copy={t(window.editorialDesktop ? 'Choose local models and set the site details used for SEO previews. These preferences stay on this computer.' : 'Choose local models and set the site details used for SEO previews. These preferences stay in this browser.')} />
       <section className="generator-card settings-card">
         <div className="card-heading">
           <div><p className="eyebrow">{t('OLLAMA CONNECTION')}</p><h2>{t('Installed on this computer')}</h2></div>
@@ -130,7 +130,7 @@ export function SettingsPage() {
           {models.map((model) => <option key={model} value={model} />)}
         </datalist>
         <p className="ollama-help">{t('Refresh to populate model suggestions from Ollama. You can also type a model name. To install a model, use `ollama pull model-name` in a terminal; the browser does not download model weights.')}</p>
-        <p className="ollama-help">{t('If the browser cannot connect, allow {origin} in Ollama’s OLLAMA_ORIGINS setting and restart Ollama.', { origin: 'http://localhost:5173' })}</p>
+        {!window.editorialDesktop && <p className="ollama-help">{t('If the browser cannot connect, allow {origin} in Ollama’s OLLAMA_ORIGINS setting and restart Ollama.', { origin: 'http://localhost:5173' })}</p>}
         {error && <p className="error-banner" role="alert">{t(error)}</p>}
         {ollamaNeedsRepair
           ? <p className="status-message" role="status">{t('Review and save these defaults to replace the invalid saved model settings.')}</p>

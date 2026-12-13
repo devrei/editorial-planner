@@ -126,7 +126,7 @@ export function GeneratePage() {
               </button>
             </div>
             <p className="ollama-help">{t('Change models or the Ollama address in')} <Link to="/app/settings">{t('Settings')}</Link>.</p>
-            <p className="ollama-help">{t('No API key is used. If connection fails, allow {origin} in Ollama’s OLLAMA_ORIGINS setting and restart Ollama.', { origin: 'http://localhost:5173' })}</p>
+            <p className="ollama-help">{window.editorialDesktop ? t('No API key is used. Requests go to Ollama on this computer.') : t('No API key is used. If connection fails, allow {origin} in Ollama’s OLLAMA_ORIGINS setting and restart Ollama.', { origin: 'http://localhost:5173' })}</p>
             <p className="ollama-help">{t('Drafts are generated one at a time and saved as they finish. A 50-draft batch can take a while; you can stop between drafts.')}</p>
             {error && <p className="error-banner" role="alert">{error}</p>}
           </div>
