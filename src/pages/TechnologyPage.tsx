@@ -39,7 +39,7 @@ export function TechnologyPage() {
       <section className="generator-card technology-engine">
         <p className="eyebrow">{t('LOCAL AI ENGINE')}</p>
         <h2>{t('Ollama model engine')}</h2>
-        <p>{t('AI requests go directly to the Ollama server configured in Settings (localhost by default). If you configure a remote server, it receives those requests. This app does not provide a hosted AI service, and publishing is never automatic.')}</p>
+        <p>{t('AI requests go to the Ollama server configured in Settings. Only HTTP loopback addresses on this computer are accepted. The app does not provide a hosted AI service or publish automatically.')}</p>
         <div className="technology-models">
           <div><span>{t('Default article model')}</span><code>{DEFAULT_OLLAMA_MODEL}</code></div>
           <div><span>{t('Default translation model')}</span><code>{DEFAULT_TRANSLATION_MODEL}</code></div>

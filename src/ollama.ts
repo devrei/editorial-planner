@@ -172,6 +172,7 @@ export function normalizeOllamaUrl(value: string): string {
   } catch {
     throw new Error('Enter a valid Ollama URL, such as http://localhost:11434.')
   }
+  // Restrict configured endpoints to loopback so ordinary requests stay on this machine.
   const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]'])
   if (url.protocol !== 'http:' || !loopbackHosts.has(url.hostname) || url.username || url.password) {
     throw new Error('For local-first mode, Ollama must use an http URL on this computer.')

@@ -3,14 +3,27 @@
 Draft and review articles with a local LLM. Write a short style guide,
 generate up to 50 drafts with a model running on your computer through Ollama,
 then edit, approve, and schedule them. Drafts stay in the browser (IndexedDB);
-nothing is published or sent anywhere.
+scheduling is simulated and nothing is published or emailed.
+
+![Review screen showing an editable article draft](./src/assets/planner-review-light.webp)
+
+This is a local editorial workbench for writers who want AI-assisted drafts
+without giving up review and final editorial decisions.
 
 ## Run locally
 
-Requirements: Node.js and [Ollama](https://ollama.com/).
+Requirements: [Node.js](https://nodejs.org/) 24.15 or later in the 24.x line
+(or 26+), npm, and [Ollama](https://ollama.com/). The default models are large:
+check their storage and hardware requirements before downloading, or configure
+smaller compatible models in Settings.
+
+Start Ollama first (open the Ollama app, or run `ollama serve` if the server is
+not already running).
 
 ```sh
-npm install
+git clone https://github.com/devrei/editorial-planner.git
+cd editorial-planner
+npm ci
 ollama pull gpt-oss:20b
 npm run dev
 ```
@@ -19,10 +32,9 @@ Open <http://localhost:5173/>. The overview, Technology, and FAQ pages describe
 the project; **Open the planner** goes to the tool itself (`#/app`), which has
 its own sidebar for the workflow steps and Settings.
 
-The public pages include search and social-sharing metadata, a branded favicon,
-and an app-share control. The share control uses the browser share sheet when
-available and otherwise copies the site URL. Hash-routed workspace screens are
-marked `noindex`; the portfolio overview, Technology, and FAQ pages are indexable.
+Drafts and settings are stored in the current browser and are not synced.
+Clearing browser site data, changing browsers or devices, or using temporary
+browsing may remove access to them. Copy or print important drafts for safekeeping.
 
 For the translation preview, install TranslateGemma separately:
 
@@ -65,7 +77,7 @@ local preview only: it does not open, verify, or publish the resulting URL.
 
 The tool screens (under `#/app`):
 
-- **Brand guide** — a three-step writing-profile wizard saved in this browser.
+- **Brand guide** — a four-step writing-profile wizard saved in this browser.
 - **Theme** — switch between light and dark from the header or the planner
   sidebar; the choice is saved in this browser.
 - **Interface language** — choose English, Mexican Spanish, Tagalog, Korean,
@@ -120,10 +132,21 @@ estimates.
 ```sh
 npm run typecheck
 npm run lint
+npm run test
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
+The unit tests cover browser storage migrations, input validation, and mocked
+Ollama responses. The Chromium test exercises editing, saving, approval, and
+scheduling without a running model. GitHub Actions runs these checks on pushes
+and pull requests. On Linux, use `npx playwright install --with-deps chromium`
+if browser system dependencies are missing.
+
 Routes use hash navigation so the static build can be hosted on a project site.
+Static metadata and a social image describe the app to link previews; hash
+routes do not give each screen a separate server-rendered page for crawlers.
 
 ## License
 
