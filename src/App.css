@@ -2709,7 +2709,6 @@ html[data-theme='dark'] .app-shell :is(
 
 html[data-theme='dark'] .app-shell :is(
   .local-badge,
-  .eyebrow,
   .status-message,
   .draft-category,
   .draft-context span,
@@ -2727,11 +2726,9 @@ html[data-theme='dark'] .app-shell :is(
 }
 
 html[data-theme='dark'] .app-shell :is(
-  .landing-meta span,
   .paper,
   .paper-back,
   .workflow-card,
-  .principles-section,
   .wizard-steps,
   .wizard-step span,
   .wizard-actions,
@@ -2739,7 +2736,6 @@ html[data-theme='dark'] .app-shell :is(
   .generation-progress,
   .advanced-settings,
   .ollama-help code,
-  .batch-counter,
   .draft-picker.selected,
   .status-pill,
   .draft-metadata-editor,
@@ -3033,6 +3029,70 @@ html[data-theme='dark'] .site-footer {
 }
 
 /* Print-only article preview */
+/* Secondary accent: terracotta for labels and supporting panels.
+   Green stays for the brand, primary actions, navigation, and approved states.
+   `html[data-theme]` matches the specificity of the dark-theme overrides above. */
+html[data-theme] .app-shell .eyebrow {
+  color: var(--accent-text);
+}
+
+html[data-theme] .app-shell .eyebrow-dot {
+  background: var(--accent);
+}
+
+html[data-theme] .app-shell .landing-meta span {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+html[data-theme] .app-shell .principles-section {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+
+html[data-theme] .app-shell .calendar-chip {
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border-color: var(--surface);
+}
+
+html[data-theme] .app-shell .calendar-chip :is(span, small, strong) {
+  color: var(--on-accent);
+}
+
+html[data-theme] .app-shell .batch-counter {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+html[data-theme] .app-shell .batch-counter.full {
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+html[data-theme] .app-shell .batch-counter small {
+  color: inherit;
+  opacity: 0.75;
+}
+
+html[data-theme] .app-shell .prompt-preview {
+  color: var(--ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+
+html[data-theme] .app-shell .prompt-preview :is(h2, ul) {
+  color: var(--ink);
+}
+
+html[data-theme] .app-shell .prompt-preview .prompt-note {
+  color: var(--text-soft);
+  background: var(--surface);
+  border-color: var(--accent-line);
+}
+
 @media print {
   @page {
     margin: 22mm 18mm;
