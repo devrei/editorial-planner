@@ -361,16 +361,13 @@ main {
 }
 
 .landing-hero {
-  min-height: 555px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(380px, 0.9fr);
-  align-items: center;
-  gap: 54px;
+  gap: 44px;
   padding: 54px 0 64px;
 }
 
 .landing-copy {
-  max-width: 610px;
+  max-width: 680px;
 }
 
 .eyebrow {
@@ -397,7 +394,7 @@ p {
 }
 
 .landing-copy h1 {
-  max-width: 610px;
+  max-width: 680px;
   margin: 21px 0 20px;
   color: var(--ink);
   font-family: var(--serif);
@@ -442,166 +439,19 @@ p {
   font-weight: 620;
 }
 
-.hero-art {
-  position: relative;
-  min-height: 422px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #e8e4d8;
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse at 70% 22%, rgba(201, 168, 115, 0.14), transparent 34%),
-    linear-gradient(145deg, #f3f0e7, #e8ebdf);
+.hero-shot {
+  margin: 0;
   overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(39, 57, 46, 0.12);
 }
 
-.hero-art::before,
-.hero-art::after {
-  content: "";
-  position: absolute;
-  width: 250px;
-  height: 250px;
-  border: 1px solid rgba(54, 79, 63, 0.12);
-  border-radius: 50%;
-}
-
-.hero-art::after {
-  width: 340px;
-  height: 340px;
-}
-
-.paper {
-  position: absolute;
-  width: 228px;
-  min-height: 276px;
-  padding: 23px;
-  background: #fffdf6;
-  border: 1px solid rgba(44, 58, 46, 0.1);
-  border-radius: 5px;
-  box-shadow: 0 22px 45px rgba(49, 56, 42, 0.13);
-}
-
-.paper-back {
-  transform: translate(-82px, -39px) rotate(-8deg);
-  background: #e7e5d7;
-}
-
-.paper-front {
-  z-index: 1;
-  transform: translate(32px, 20px) rotate(4deg);
-}
-
-.paper-topline {
-  display: flex;
-  justify-content: space-between;
-  color: #687365;
-  font-size: 8px;
-  font-weight: 750;
-  letter-spacing: 0.11em;
-}
-
-.paper-kicker {
-  display: block;
-  color: #64745d;
-  font-size: 8px;
-  font-weight: 760;
-  letter-spacing: 0.12em;
-}
-
-.paper-headline {
-  display: block;
-  margin: 28px 0 20px;
-  color: #27392e;
-  font-family: var(--serif);
-  font-size: 25px;
-  line-height: 1.06;
-  letter-spacing: -0.04em;
-}
-
-.paper-line {
-  width: 82%;
-  height: 4px;
-  display: block;
-  margin: 9px 0;
-  background: #d9ddd1;
-  border-radius: 5px;
-}
-
-.paper-line.wide {
+.hero-shot img {
   width: 100%;
-}
-
-.paper-line.short {
-  width: 57%;
-}
-
-.paper-highlight {
-  margin-top: 26px;
-  padding: 9px 10px;
-  color: #715630;
-  background: #f4edda;
-  border-radius: 4px;
-  font-size: 9px;
-  font-weight: 700;
-}
-
-.paper-stamp {
-  display: inline-block;
-  margin-top: 41px;
-  padding: 7px 10px;
-  color: #657159;
-  border: 1px solid #aeb8a1;
-  border-radius: 50%;
-  font-size: 9px;
-  font-weight: 700;
-  transform: rotate(-9deg);
-}
-
-.calendar-chip {
-  position: absolute;
-  z-index: 2;
-  right: 8%;
-  bottom: 11%;
-  width: 78px;
-  height: 91px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--paper);
-  background: var(--forest);
-  border: 5px solid #f8f6ed;
-  border-radius: 8px;
-  box-shadow: 0 10px 24px rgba(39, 57, 46, 0.18);
-  transform: rotate(6deg);
-}
-
-.calendar-chip span,
-.calendar-chip small {
-  font-size: 8px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.calendar-chip strong {
-  margin: 1px 0;
-  font-family: var(--serif);
-  font-size: 28px;
-  line-height: 1;
-}
-
-.calendar-chip small {
-  opacity: 0.72;
-  letter-spacing: 0.04em;
-  text-transform: none;
-}
-
-.hero-spark {
-  position: absolute;
-  top: 12%;
-  right: 15%;
-  color: var(--clay);
-  font-size: 29px;
+  height: auto;
+  display: block;
 }
 
 .workflow-section {
@@ -2401,29 +2251,7 @@ input:focus {
     width: min(100% - 40px, 1200px);
   }
 
-  .landing-hero {
-    grid-template-columns: 1fr 0.8fr;
-    gap: 28px;
-  }
-
-  .hero-art {
-    min-height: 360px;
-  }
-
-  .paper {
-    transform-origin: center;
-    scale: 0.85;
-  }
-
-  .paper-back {
-    transform: translate(-55px, -30px) rotate(-8deg);
-  }
-
-  .paper-front {
-    transform: translate(20px, 15px) rotate(4deg);
-  }
-
-  .generator-layout {
+    .generator-layout {
     grid-template-columns: 1fr;
   }
 }
@@ -2446,8 +2274,7 @@ input:focus {
   }
 
   .landing-hero {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 28px;
     padding: 42px 0 46px;
   }
 
@@ -2457,10 +2284,6 @@ input:focus {
 
   .landing-lede {
     font-size: 14px;
-  }
-
-  .hero-art {
-    min-height: 340px;
   }
 
   .workflow-section {
@@ -2726,8 +2549,6 @@ html[data-theme='dark'] .app-shell :is(
 }
 
 html[data-theme='dark'] .app-shell :is(
-  .paper,
-  .paper-back,
   .workflow-card,
   .wizard-steps,
   .wizard-step span,
@@ -2773,49 +2594,6 @@ html[data-theme='dark'] .translation-panel {
   border-color: var(--line);
 }
 
-html[data-theme='dark'] .hero-art {
-  border-color: var(--line);
-  background:
-    radial-gradient(ellipse at 70% 22%, rgba(201, 168, 115, 0.1), transparent 34%),
-    linear-gradient(145deg, #253128, #1d251f);
-}
-
-html[data-theme='dark'] .hero-art::before,
-html[data-theme='dark'] .hero-art::after {
-  border-color: rgba(169, 194, 173, 0.16);
-}
-
-html[data-theme='dark'] .paper {
-  background: var(--surface-raised);
-  border-color: var(--line);
-  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.22);
-}
-
-html[data-theme='dark'] .paper-back,
-html[data-theme='dark'] .paper-line {
-  background: var(--surface-soft);
-}
-
-html[data-theme='dark'] .paper-topline,
-html[data-theme='dark'] .paper-kicker {
-  color: var(--muted);
-}
-
-html[data-theme='dark'] .paper-headline {
-  color: var(--ink);
-}
-
-html[data-theme='dark'] .paper-highlight {
-  color: var(--warning-text);
-  background: var(--warning-bg);
-}
-
-html[data-theme='dark'] .paper-stamp {
-  color: var(--moss);
-  border-color: var(--moss);
-}
-
-html[data-theme='dark'] .calendar-chip,
 html[data-theme='dark'] .wordmark-mark,
 html[data-theme='dark'] .button-primary,
 html[data-theme='dark'] .batch-counter.full,
@@ -3051,14 +2829,8 @@ html[data-theme] .app-shell .principles-section {
   border: 1px solid var(--accent-line);
 }
 
-html[data-theme] .app-shell .calendar-chip {
-  color: var(--on-accent);
-  background: var(--accent-strong);
-  border-color: var(--surface);
-}
-
-html[data-theme] .app-shell .calendar-chip :is(span, small, strong) {
-  color: var(--on-accent);
+html[data-theme='dark'] .hero-shot {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
 html[data-theme] .app-shell .batch-counter {

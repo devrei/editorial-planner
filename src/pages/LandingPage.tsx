@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from '../localization'
+import { useTheme } from '../theme'
+import reviewScreenDark from '../assets/planner-review-dark.webp'
+import reviewScreenLight from '../assets/planner-review-light.webp'
 
 export function LandingPage() {
   const { t } = useTranslation()
+  const { theme } = useTheme()
 
   return (
     <div className="landing-page">
       <section className="landing-hero">
         <div className="landing-copy">
           <p className="eyebrow"><span className="eyebrow-dot" /> {t('RUNS ON YOUR OWN OLLAMA MODELS')}</p>
-          <h1>{t('Draft articles with a local model. Keep the ones worth editing.')}</h1>
+          <h1>{t('Draft articles with a local model.')}</h1>
           <p className="landing-lede">{t('Write a short style guide, generate up to 50 drafts with a model running on your computer, then edit, approve, and schedule them. Drafts stay in your browser, and nothing is published.')}</p>
           <div className="landing-cta">
             <Link className="button button-primary" to="/app">{t('Open the planner')}</Link>
@@ -22,25 +26,14 @@ export function LandingPage() {
           </div>
         </div>
 
-        <div className="hero-art" aria-label={t('Illustration of an editorial calendar and article draft')}>
-          <div className="paper paper-back">
-            <span className="paper-kicker">{t('STYLE GUIDE')}</span>
-            <span className="paper-line wide" />
-            <span className="paper-line" />
-            <span className="paper-line short" />
-            <span className="paper-stamp">{t('YOUR VOICE')}</span>
-          </div>
-          <div className="paper paper-front">
-            <div className="paper-topline"><span>{t('DRAFT 12 OF 50')}</span><span>{t('GARDEN')}</span></div>
-            <span className="paper-headline">{t('Plan a garden as a small experiment')}</span>
-            <span className="paper-line wide" />
-            <span className="paper-line" />
-            <span className="paper-line wide" />
-            <div className="paper-highlight">{t('Needs review')}</div>
-          </div>
-          <div className="calendar-chip"><span>{t('THU')}</span><strong>18</strong><small>{t('scheduled')}</small></div>
-          <span className="hero-spark" aria-hidden="true">✳</span>
-        </div>
+        <figure className="hero-shot">
+          <img
+            alt={t('The Review drafts screen: a list of generated drafts next to an editable article and its search preview.')}
+            height={1800}
+            src={theme === 'dark' ? reviewScreenDark : reviewScreenLight}
+            width={2880}
+          />
+        </figure>
       </section>
 
       <section className="workflow-section" id="workflow">
