@@ -30,7 +30,7 @@ export function SeoMetadata() {
     const isWorkspace = pathname === '/app' || pathname.startsWith('/app/')
     const isNotFound = pathname !== '/' && pathname !== '/technology' && pathname !== '/faq' && !isWorkspace
     const title = pathname === '/'
-      ? `Editorial Planner — ${t('Make room for the ideas worth finishing.')}`
+      ? `Editorial Planner — ${t('Draft and review articles with a local LLM')}`
       : pathname === '/technology'
         ? `${t('Technology')} | Editorial Planner`
         : pathname === '/faq'
@@ -43,8 +43,8 @@ export function SeoMetadata() {
       : pathname === '/faq'
         ? t('Quick answers about this local-first editorial planner.')
         : isNotFound
-          ? t('Use the header to return to the overview or open a demo screen.')
-          : t('Set a writing guide, generate a batch of original article drafts, and decide what deserves a place in your publishing queue. AI helps with the work. You stay in charge.')
+          ? t('Go back to the overview, or open the planner.')
+          : t('Write a short style guide, generate up to 50 drafts with a model running on your computer, then edit, approve, and schedule them. Drafts stay in your browser, and nothing is published.')
     const siteUrl = new URL(import.meta.env.BASE_URL, window.location.href)
     siteUrl.hash = ''
     siteUrl.search = ''

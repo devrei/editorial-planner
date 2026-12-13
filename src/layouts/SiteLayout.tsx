@@ -35,8 +35,7 @@ export function SiteLayout() {
       </header>
       <main><Outlet /></main>
       <footer className="site-footer">
-        <span>{t('Made for thoughtful publishing, not a content treadmill.')}</span>
-        <span>{t('Local-first · Human-reviewed · MIT licensed')}</span>
+        <span>{t('Runs locally with Ollama · MIT licensed')}</span>
         <span className="translation-disclaimer">{t('Translations are AI-generated and provided for convenience. Please verify important information.')}</span>
         <ShareAppButton />
       </footer>

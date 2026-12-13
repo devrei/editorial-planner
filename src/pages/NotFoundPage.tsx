@@ -6,8 +6,11 @@ export function NotFoundPage() {
   const { t } = useTranslation()
   return (
     <div className="demo-page not-found">
-      <PageIntro eyebrow={t('NOT FOUND')} title={t('This page isn’t in the planner.')} copy={t('Use the header to return to the overview or open a demo screen.')} />
-      <Link className="button button-primary" to="/">{t('Back to overview')}</Link>
+      <PageIntro eyebrow={t('NOT FOUND')} title={t('This page isn’t in the planner.')} copy={t('Go back to the overview, or open the planner.')} />
+      <div className="landing-cta">
+        <Link className="button button-primary" to="/app">{t('Open the planner')}</Link>
+        <Link className="button button-quiet" to="/">{t('Back to overview')}</Link>
+      </div>
     </div>
   )
 }

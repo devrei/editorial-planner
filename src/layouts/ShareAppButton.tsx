@@ -19,7 +19,7 @@ export function ShareAppButton() {
       try {
         await navigator.share({
           title: document.title,
-          text: t('Make room for the ideas worth finishing.'),
+          text: t('Draft and review articles with a local LLM'),
           url,
         })
         setStatus('')

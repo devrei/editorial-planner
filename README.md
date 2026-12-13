@@ -1,8 +1,9 @@
 # Editorial Planner
 
-A local-first editorial workspace for generating, reviewing, and scheduling
-AI-assisted article drafts. The editor remains in control: drafts are editable,
-scores are explainable signals, and publishing is never automatic.
+Draft and review articles with a local LLM. Write a short style guide,
+generate up to 50 drafts with a model running on your computer through Ollama,
+then edit, approve, and schedule them. Drafts stay in the browser (IndexedDB);
+nothing is published or sent anywhere.
 
 ## Run locally
 
