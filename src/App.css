@@ -364,8 +364,10 @@ main {
 
 .landing-hero {
   display: grid;
-  gap: 44px;
-  padding: 54px 0 64px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 48px;
+  padding: 48px 0 64px;
 }
 
 .landing-copy {
@@ -400,7 +402,7 @@ p {
   margin: 21px 0 20px;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(52px, 6vw, 78px);
+  font-size: clamp(44px, 4.6vw, 66px);
   font-weight: 500;
   letter-spacing: -0.065em;
   line-height: 0.99;
@@ -2254,6 +2256,10 @@ input:focus {
   }
 
     .generator-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-hero {
     grid-template-columns: 1fr;
   }
 }
