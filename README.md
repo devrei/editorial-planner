@@ -14,8 +14,9 @@ ollama pull gpt-oss:20b
 npm run dev
 ```
 
-Open <http://localhost:5173/>. The homepage is the landing page; use the header
-links to open the interactive screens.
+Open <http://localhost:5173/>. The overview, Technology, and FAQ pages describe
+the project; **Open the planner** goes to the tool itself (`#/app`), which has
+its own sidebar for the workflow steps and Settings.
 
 For the translation preview, install TranslateGemma separately:
 
@@ -56,11 +57,13 @@ local preview only: it does not open, verify, or publish the resulting URL.
 
 ## Explore
 
+The tool screens (under `#/app`):
+
 - **Brand guide** — a three-step writing-profile wizard saved in this browser.
-- **Theme** — switch between light and dark from the header; the choice is saved
-  in this browser.
+- **Theme** — switch between light and dark from the header or the planner
+  sidebar; the choice is saved in this browser.
 - **Interface language** — choose English, Mexican Spanish, Tagalog, Korean,
-  Hindi, Mandarin Chinese, Japanese, or Arabic from the header. The choice is
+  Hindi, Mandarin Chinese, Japanese, or Arabic from the header or sidebar. The choice is
   saved in this browser; Arabic uses a right-to-left layout. Translations are
   AI-generated for convenience, so verify important information.
 - **Settings** — configure local Ollama models and site URL previews.
@@ -78,11 +81,13 @@ local preview only: it does not open, verify, or publish the resulting URL.
   tags, then assign Tuesday/Thursday dates. Dates are saved with each draft.
   The one-minute demo advances scheduled posts locally; it never sends posts
   to a newsletter.
+
+The portfolio pages:
+
 - **FAQ** — explains local storage, Ollama requests, editorial score limitations,
   translation previews, and the simulated schedule.
 - **Technology** — documents the React, TypeScript, Vite, React Router, Tiptap,
-  Dexie, and CSS stack, plus the default Ollama models. Both screens are linked
-  from the footer.
+  Dexie, and CSS stack, plus the default Ollama models.
 
 The project includes five bundled demo drafts, not an imported article corpus.
 One is an Ollama-generated sample with unverified claims explicitly flagged for
@@ -91,8 +96,11 @@ estimates.
 
 ## Code map
 
-- `src/App.tsx` owns the shared shell and route wiring.
-- `src/pages/` contains one module per screen, a shared `PageIntro`, and a barrel
+- `src/App.tsx` owns route wiring and the theme and language providers.
+- `src/layouts/` holds the two shells: `SiteLayout` for the overview, Technology,
+  and FAQ pages, and `WorkspaceLayout` (sidebar) for the tool screens.
+- `src/pages/` contains one module per screen, a shared `PageIntro` for
+  portfolio pages and `ToolHeader` for tool screens, and a barrel
   export for route components. `src/pages/ReviewPage.tsx` owns draft editing and preview;
   `FAQPage.tsx` and `TechnologyPage.tsx` document app behavior and its stack.
 - `src/brand.ts`, `src/ollama.ts`, `src/publishing.ts`, and `src/storage.ts`
