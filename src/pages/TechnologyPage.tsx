@@ -45,7 +45,7 @@ export function TechnologyPage() {
           <div><span>{t('Default translation model')}</span><code>{DEFAULT_TRANSLATION_MODEL}</code></div>
         </div>
         <p className="field-hint">{t('These are the defaults; your selected local models may be different.')}</p>
-        <Link className="button button-quiet" to="/settings">{t('Change models in Settings')}</Link>
+        <Link className="button button-quiet" to="/app/settings">{t('Change models in Settings')}</Link>
       </section>
     </div>
   )

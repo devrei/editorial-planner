@@ -141,7 +141,7 @@ export function SettingsPage() {
           : hasUnsavedOllamaChanges && <p className="status-message" role="status">{t('Unsaved model settings')}</p>}
         {message && <p className="notice-inline" role="status">{message}</p>}
         <div className="settings-actions">
-          <Link className="button button-quiet" to="/generate">{t('Back to Generate')}</Link>
+          <Link className="button button-quiet" to="/app/generate">{t('Back to Generate')}</Link>
           <button className="button button-primary" onClick={saveSettings} type="button">{t('Save model settings')}</button>
         </div>
       </section>

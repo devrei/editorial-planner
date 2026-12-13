@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from '../localization'
 
 export function LandingPage() {
@@ -12,7 +13,10 @@ export function LandingPage() {
           <p className="landing-lede">
             {t('Set a writing guide, generate a batch of original article drafts, and decide what deserves a place in your publishing queue. AI helps with the work. You stay in charge.')}
           </p>
-          <p className="nav-prompt">{t('Use the header to explore the interactive demo.')}</p>
+          <div className="landing-cta">
+            <Link className="button button-primary" to="/app">{t('Open the planner')}</Link>
+            <Link className="button button-quiet" to="/technology">{t('How it works')}</Link>
+          </div>
           <div className="landing-meta">
             <span>{t('Human-reviewed')}</span>
             <span>{t('Local-first by design')}</span>

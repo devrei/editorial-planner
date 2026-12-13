@@ -129,7 +129,7 @@ export function GeneratePage() {
                 {connecting ? t('Connecting…') : t('Connect')}
               </button>
             </div>
-            <p className="ollama-help">{t('Change models or the Ollama address in')} <Link to="/settings">{t('Settings')}</Link>.</p>
+            <p className="ollama-help">{t('Change models or the Ollama address in')} <Link to="/app/settings">{t('Settings')}</Link>.</p>
             <p className="ollama-help">{t('No API key is used. If connection fails, allow {origin} in Ollama’s OLLAMA_ORIGINS setting and restart Ollama.', { origin: 'http://localhost:5173' })}</p>
             <p className="ollama-help">{t('Drafts are generated one at a time and saved as they finish. A 50-draft batch can take a while; you can stop between drafts.')}</p>
             {error && <p className="error-banner" role="alert">{error}</p>}
@@ -184,7 +184,7 @@ export function GeneratePage() {
             <div className="generation-progress" aria-live="polite">
               <div className="progress-label"><span>{generating ? t('Generating drafts with Ollama…') : t('Batch progress')}</span><strong>{progress.done} / {progress.total}</strong></div>
               <div className="progress-track" role="progressbar" aria-valuenow={progress.done} aria-valuemin={0} aria-valuemax={progress.total}><span style={{ width: `${(progress.done / progress.total) * 100}%` }} /></div>
-              {!generating && progress.done > 0 && <Link to="/review">{t('Inspect generated drafts →')}</Link>}
+              {!generating && progress.done > 0 && <Link to="/app/review">{t('Inspect generated drafts →')}</Link>}
             </div>
           )}
           {message && <p className="notice-inline" role="status">{message}</p>}

@@ -30,7 +30,7 @@ export function FAQPage() {
           </details>
         ))}
       </section>
-      <p className="faq-settings-link">{t('Need to select a model?')} <Link to="/settings">{t('Open Settings')}</Link>.</p>
+      <p className="faq-settings-link">{t('Need to select a model?')} <Link to="/app/settings">{t('Open Settings')}</Link>.</p>
     </div>
   )
 }

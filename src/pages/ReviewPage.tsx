@@ -454,10 +454,10 @@ export default function ReviewPage() {
             <section className="seo-preview-panel" aria-label={t('Search result preview')}>
               <div className="score-heading">
                 <div><p className="eyebrow">{t('SEARCH RESULT PREVIEW')}</p><h3>{t('How this article may appear')}</h3></div>
-                <Link to="/settings">{t('Site settings')}</Link>
+                <Link to="/app/settings">{t('Site settings')}</Link>
               </div>
               {previewError ? (
-                <p className="error-banner" role="alert">{t(previewError)} <Link to="/settings">{t('Review site settings')}</Link>.</p>
+                <p className="error-banner" role="alert">{t(previewError)} <Link to="/app/settings">{t('Review site settings')}</Link>.</p>
               ) : (
                 <div className="search-result-preview">
                   <p className="search-result-url">{previewUrl}</p>
@@ -507,7 +507,7 @@ export default function ReviewPage() {
                 </button>
               </div>
               <p className="translation-note">{t('Preview only; it is not saved. Review meaning, names, and factual claims before using a translation. Requires Ollama and the local translation model.')}</p>
-              <p className="translation-note">{t('Choose the model in')} <Link to="/settings">{t('Settings')}</Link>.</p>
+              <p className="translation-note">{t('Choose the model in')} <Link to="/app/settings">{t('Settings')}</Link>.</p>
               {translationError && <p className="error-banner" role="alert">{t(translationError)}</p>}
               {translation && (
                 <div className="translation-columns" aria-live="polite">
