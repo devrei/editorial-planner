@@ -21,8 +21,8 @@ Start Ollama first (open the Ollama app, or run `ollama serve` if the server is
 not already running).
 
 ```sh
-git clone https://github.com/devrei/editorial-schedule.git
-cd editorial-schedule
+git clone https://github.com/devrei/editorial-planner.git
+cd editorial-planner
 npm ci
 ollama pull gpt-oss:20b
 npm run dev
