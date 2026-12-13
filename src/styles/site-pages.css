@@ -58,7 +58,7 @@ p {
 
 .landing-lede {
   max-width: 520px;
-  color: #5a625a;
+  color: #585c64;
   font-size: 16px;
   line-height: 1.75;
 }
@@ -78,9 +78,9 @@ p {
 
 .landing-meta span {
   padding: 8px 11px;
-  color: #566157;
-  background: rgba(233, 236, 224, 0.75);
-  border: 1px solid #e3e7d9;
+  color: #565a61;
+  background: rgba(236, 235, 231, 0.75);
+  border: 1px solid #e4e2dc;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 620;
@@ -92,7 +92,7 @@ p {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(39, 57, 46, 0.12);
+  box-shadow: 0 24px 60px rgba(30, 31, 34, 0.12);
 }
 
 .hero-shot img {
@@ -133,7 +133,7 @@ p {
 .workflow-card {
   min-height: 170px;
   padding: 25px 27px;
-  background: rgba(255, 254, 250, 0.68);
+  background: rgba(255, 255, 255, 0.68);
 }
 
 .workflow-card + .workflow-card {
@@ -304,7 +304,7 @@ p {
   gap: 60px;
   margin: 0 0 30px;
   padding: 32px;
-  background: #e8ecdf;
+  background: #e9e7e2;
   border-radius: 12px;
 }
 

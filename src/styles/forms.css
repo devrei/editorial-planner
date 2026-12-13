@@ -8,7 +8,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 8px 28px rgba(55, 60, 49, 0.035);
+  box-shadow: 0 8px 28px rgba(30, 31, 34, 0.035);
 }
 
 .wizard-card {
@@ -19,7 +19,7 @@
 .wizard-steps {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: #f0f1e9;
+  background: #efeeeb;
   border-bottom: 1px solid var(--line);
 }
 
@@ -29,7 +29,7 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  color: #7b8178;
+  color: #757a84;
   background: transparent;
   border: 0;
   font: inherit;
@@ -43,9 +43,9 @@
   height: 22px;
   display: grid;
   place-items: center;
-  color: #727a70;
+  color: #6e737c;
   background: #fff;
-  border: 1px solid #dfe2d7;
+  border: 1px solid #e1dfd8;
   border-radius: 50%;
   font-size: 9px;
 }
@@ -82,7 +82,7 @@
 .field-label {
   display: block;
   margin-bottom: 8px;
-  color: #3e4c40;
+  color: #414449;
   font-size: 11px;
   font-weight: 700;
 }
@@ -94,8 +94,8 @@
 textarea,
 input[type="number"] {
   color: var(--ink);
-  background: #fffefa;
-  border: 1px solid #dfe2d8;
+  background: #ffffff;
+  border: 1px solid #e1dfd9;
   border-radius: 7px;
   font: inherit;
 }
@@ -110,13 +110,13 @@ textarea {
 
 textarea:focus,
 input:focus {
-  outline: 2px solid rgba(54, 79, 63, 0.24);
+  outline: 2px solid rgba(47, 50, 55, 0.24);
   border-color: var(--forest);
 }
 
 .field-hint {
   margin: 7px 0 0;
-  color: #83877e;
+  color: #7b808a;
   font-size: 10px;
   line-height: 1.5;
 }
@@ -128,7 +128,7 @@ input:focus {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  background: #fbfaf6;
+  background: #faf9f7;
   border-top: 1px solid var(--line);
 }
 
@@ -172,11 +172,11 @@ input:focus {
 }
 
 .button-primary:hover:not(:disabled) {
-  background: #294733;
+  background: var(--forest-strong);
 }
 
 .button-quiet {
-  color: #59645a;
+  color: #595d64;
   background: white;
   border-color: var(--line);
 }
@@ -189,7 +189,7 @@ input:focus {
 .privacy-note,
 .simulation-note {
   margin: 13px 0 0;
-  color: #757c72;
+  color: #70757e;
   font-size: 10px;
 }
 

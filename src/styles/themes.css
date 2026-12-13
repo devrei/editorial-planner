@@ -113,20 +113,20 @@ html[data-theme='dark'] .wizard-step.complete span {
 }
 
 html[data-theme='dark'] .button-primary:hover:not(:disabled) {
-  background: #527458;
+  background: #5d6169;
 }
 
 html[data-theme='dark'] .prompt-preview {
-  color: #e8eee7;
+  color: #edece8;
   background: var(--forest-strong);
 }
 
 html[data-theme='dark'] .prompt-preview :is(.eyebrow, h2, ul, .prompt-note) {
-  color: #e8eee7;
+  color: #edece8;
 }
 
 html[data-theme='dark'] .prompt-preview .eyebrow {
-  color: #c5d5c6;
+  color: #d3d0c7;
 }
 
 html[data-theme='dark'] .prompt-note {
@@ -346,8 +346,8 @@ html[data-theme] .app-shell .batch-counter {
 
 html[data-theme] .app-shell .batch-counter.full {
   color: var(--on-accent);
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 html[data-theme] .app-shell .batch-counter small {
